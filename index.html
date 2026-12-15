@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TURF SLOT LEGENDS｜ターフスロット・レジェンズ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0B1410;
+      --bg-surface: #112019;
+      --bg-elevated: #172B22;
+      --border-hair: rgba(255, 255, 255, 0.09);
+      --text-primary: #F4F5F0;
+      --text-muted: #8E9E95;
+      --accent-gold: #D4B475;
+      --accent-emerald: #3FA876;
+      --accent-danger: #C95B5B;
+    }
+
+    body {
+      background-color: #060908;
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-jra {
+      --bg-base: #0B1410;
+      --bg-surface: #112019;
+      --bg-elevated: #172B22;
+      --accent-gold: #D4B475;
+      --accent-emerald: #3FA876;
+      background-color: var(--bg-base);
+    }
+
+    .theme-nar {
+      --bg-base: #0A1120;
+      --bg-surface: #111B30;
+      --bg-elevated: #182540;
+      --accent-gold: #D99B38;
+      --accent-emerald: #5C8FB8;
+      background-color: var(--bg-base);
+    }
+
+    .theme-ex {
+      --bg-base: #160B0E;
+      --bg-surface: #221116;
+      --bg-elevated: #2E171E;
+      --accent-gold: #E5C88B;
+      --accent-emerald: #C96B84;
+      background-color: var(--bg-base);
+    }
+
+    .surface { background-color: var(--bg-surface); border: 1px solid var(--border-hair); }
+    .elevated { background-color: var(--bg-elevated); border: 1px solid var(--border-hair); }
+    .hair-t { border-top: 1px solid var(--border-hair); }
+    .hair-b { border-bottom: 1px solid var(--border-hair); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .text-gold { color: var(--accent-gold); }
+    .text-muted { color: var(--text-muted); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 目に優しい滑らかなスロット挙動（点滅・ストロボなし） */
+    @keyframes reelStripScroll {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+    }
+    .reel-spinning .reel-strip {
+      animation: reelStripScroll 0.24s infinite linear;
+      opacity: 0.72;
+    }
+    .reel-strip-item {
+      height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @keyframes reelStopSettle {
+      0%   { transform: translateY(-6px); }
+      60%  { transform: translateY(2px); }
+      100% { transform: translateY(0); }
+    }
+    .reel-stopped .reel-inner {
+      animation: reelStopSettle 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reel-reach {
+      border-color: rgba(212, 180, 117, 0.80) !important;
+      box-shadow: 0 0 12px rgba(212, 180, 117, 0.24);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reel-win-soft {
+      border-color: rgba(63, 168, 118, 0.85) !important;
+      box-shadow: 0 0 14px rgba(63, 168, 118, 0.22);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-ex .reel-win-soft {
+      border-color: rgba(229, 200, 139, 0.88) !important;
+      box-shadow: 0 0 14px rgba(229, 200, 139, 0.26);
+    }
+    .reel-win-soft .reel-inner {
+      transform: scale(1.06);
+      transition: transform 0.18s ease;
+    }
+
+    .fake-boost-soft {
+      border-color: rgba(212, 180, 117, 0.85) !important;
+      box-shadow: inset 0 0 18px rgba(212, 180, 117, 0.18);
+      transition: all 0.25s ease;
+    }
+
+    /* 本格トレカ用ホロ・箔押しシマー */
+    @keyframes foilDrift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .card-foil-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.08) 48%, rgba(212, 180, 117, 0.14) 52%, transparent 70%);
+      background-size: 240% 240%;
+      animation: foilDrift 6s ease-in-out infinite;
+    }
+
+    /* 基本7ランク＋スペシャルパラレル12種（全19種） */
+    .card-rank-c      { background: linear-gradient(160deg, #24211D, #141210); border-color: #6B6358; }
+    .card-rank-n      { background: linear-gradient(160deg, #16241D, #0C1410); border-color: #8C6A4A; }
+    .card-rank-r      { background: linear-gradient(160deg, #1D252E, #10151B); border-color: #9AA8B6; }
+    .card-rank-sr     { background: linear-gradient(160deg, #292316, #14110A); border-color: #C8B482; }
+    .card-rank-ssr    { background: linear-gradient(160deg, #30240E, #161006); border-color: #D4AF5A; }
+    .card-rank-ur     { background: linear-gradient(155deg, #1F1B33, #24172B, #102424); border-color: #B8C4D4; }
+    .card-rank-legend { background: linear-gradient(150deg, #181512, #2B1E12, #12241D); border-color: #E5C88B; }
+
+    .para-night       { background: linear-gradient(160deg, #101726, #1A1F33, #241910); border-color: #D99B38; }
+    .para-phoenix     { background: linear-gradient(160deg, #2B1412, #381C14, #21150D); border-color: #D97A54; }
+    .para-royal       { background: linear-gradient(160deg, #2B1420, #36192A, #1B1221); border-color: #D49BB4; }
+    .para-world       { background: linear-gradient(160deg, #240F16, #33161E, #160B0E); border-color: #E5C88B; }
+    .para-undefeated  { background: linear-gradient(160deg, #141E29, #1E2D3D, #101820); border-color: #C7D8E8; }
+    .para-idol        { background: linear-gradient(160deg, #2D1528, #24142E, #181121); border-color: #C982B0; }
+    .para-ceremony    { background: linear-gradient(160deg, #1E2429, #283036, #161B1F); border-color: #D6DDE3; }
+    .para-labyrinth   { background: linear-gradient(160deg, #151E30, #1C1B2E, #241E16); border-color: #BA8C4F; }
+    .para-hurdle      { background: linear-gradient(160deg, #10261A, #193624, #1E2B14); border-color: #6BB884; }
+    .para-thunder     { background: linear-gradient(160deg, #181721, #261C38, #121117); border-color: #A589CC; }
+    .para-rising      { background: linear-gradient(160deg, #2E1A10, #382214, #191B29); border-color: #D6A16B; }
+    .para-phantom     { background: linear-gradient(160deg, #101621, #1B2433, #131B29); border-color: #8CA8C9; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+
+<div id="app-shell" class="relative w-full max-w-[430px] h-[100dvh] theme-jra flex flex-col overflow-hidden border-x border-white/10 transition-colors duration-500">
+
+  <!-- スリム1行キュー式トースト通知（顔・ステータス・AUTO停止ボタンと絶対に重ならない専用帯） -->
+  <div id="toast-container" class="absolute top-[46px] left-3 right-3 z-[75] pointer-events-none flex flex-col items-center"></div>
+
+  <!-- ==================== 統合タイトル画面（1画面完結） ==================== -->
+  <div id="screen-title" class="absolute inset-0 z-50 bg-[#0B1410] flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
+    <div class="pt-1.5 text-center">
+      <div class="text-[9px] font-bold tracking-[0.22em] text-gold uppercase">THOROUGHBRED SIMULATION</div>
+      <h1 class="text-2xl font-extrabold tracking-[0.08em] text-[#F4F5F0] mt-0.5">TURF SLOT LEGENDS</h1>
+      <p class="text-[11px] font-medium text-muted tracking-widest mt-0.5">ターフスロット・レジェンズ</p>
+    </div>
+
+    <div class="surface rounded-2xl p-4 my-2.5 space-y-3.5">
+      <div class="flex items-center justify-between hair-b pb-2">
+        <span class="text-[11px] font-bold tracking-wider text-gold">若駒プロフィール設定</span>
+        <button onclick="rollRandomTitleProfile()" class="px-2.5 py-1 rounded-lg elevated text-[10px] font-bold text-[#F4F5F0] active:scale-95 transition flex items-center gap-1">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>おまかせ</span>
+        </button>
+      </div>
+
+      <!-- 大きな馬の顔ライブプレビュー -->
+      <div class="flex items-center gap-3.5">
+        <div class="relative shrink-0">
+          <div id="title-preview-face" class="w-[100px] h-[100px] rounded-xl bg-[#080F0C] border border-white/15 flex items-center justify-center overflow-hidden p-1"></div>
+          <button onclick="rerollTitleMarking()" class="absolute -bottom-1.5 -right-1.5 px-1.5 py-0.5 rounded-md bg-[#172B22] border border-white/20 text-[9px] font-bold text-gold active:scale-95">
+            白徴変更
+          </button>
+        </div>
+        <div class="flex-1 min-w-0 space-y-2">
+          <div>
+            <label class="text-[10px] font-bold text-muted block mb-1">競走馬名（全角カタカナ2〜9文字）</label>
+            <div class="flex gap-1.5">
+              <input id="input-horse-name" type="text" maxlength="9" oninput="sanitizeTitleName(this)" onblur="sanitizeTitleName(this, true)"
+                placeholder="ミライノカケラ"
+                class="w-full bg-[#080F0C] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#F4F5F0] focus:outline-none focus:border-[#D4B475]" />
+              <button onclick="randomizeTitleName()" class="px-2.5 py-1.5 rounded-lg elevated text-[10px] font-bold text-gold shrink-0 active:scale-95">
+                生成
+              </button>
+            </div>
+            <p id="title-name-help" class="text-[9px] text-muted mt-1">ひらがなは自動でカタカナに変換されます</p>
+          </div>
+          <div class="flex items-center justify-between text-[10px] bg-[#080F0C] px-2.5 py-1.5 rounded-lg border border-white/10">
+            <span class="text-muted">顔の白徴</span>
+            <span id="title-marking-label" class="font-bold text-[#F4F5F0]">流星（細）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 性別選択（牡・牝・ランダムのみ） -->
+      <div>
+        <label class="text-[10px] font-bold text-muted block mb-1.5">性別</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-sex-r" onclick="selectTitleSex('random')" class="py-2 rounded-lg text-xs font-bold transition active:scale-95">ランダム</button>
+          <button id="btn-sex-m" onclick="selectTitleSex('牡')" class="py-2 rounded-lg text-xs font-bold transition active:scale-95">牡</button>
+          <button id="btn-sex-f" onclick="selectTitleSex('牝')" class="py-2 rounded-lg text-xs font-bold transition active:scale-95">牝</button>
+        </div>
+      </div>
+
+      <!-- 毛色選択 -->
+      <div>
+        <label class="text-[10px] font-bold text-muted block mb-1.5">毛色（ランダム時は現実の登録割合で抽選）</label>
+        <select id="select-coat" onchange="selectTitleCoat(this.value)" class="w-full py-2 px-3 rounded-lg bg-[#080F0C] border border-white/15 text-xs font-bold text-[#F4F5F0] focus:outline-none focus:border-[#D4B475]">
+          <option value="random" selected>ランダム（現実割合で抽選）</option>
+          <option value="bay">鹿毛（48.0%）</option>
+          <option value="darkbay">黒鹿毛（20.0%）</option>
+          <option value="chestnut">栗毛（18.0%）</option>
+          <option value="gray">芦毛（8.0%）</option>
+          <option value="brown">青鹿毛（4.5%）</option>
+          <option value="black">青毛（1.0%・レア）</option>
+          <option value="liver">栃栗毛（0.4%・レア）</option>
+          <option value="white">白毛（0.1%・超希少）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="space-y-2.5 pb-1">
+      <button onclick="startFromTitle()" class="w-full py-3.5 rounded-xl bg-[#D4B475] hover:bg-[#DFC388] text-[#0B1410] font-black text-sm tracking-wider active:scale-[0.98] transition">
+        育成スタート
+      </button>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <button onclick="openCollectionFromTitle('history')" class="surface rounded-xl py-2 px-1 active:scale-95 transition">
+          <div class="text-[9px] text-muted">厩舎履歴</div>
+          <div id="title-stat-hist" class="tabular text-xs font-bold text-[#F4F5F0] mt-0.5">0頭</div>
+        </button>
+        <button onclick="openCollectionFromTitle('titles')" class="surface rounded-xl py-2 px-1 active:scale-95 transition">
+          <div class="text-[9px] text-muted">トレカ図鑑</div>
+          <div id="title-stat-frames" class="tabular text-xs font-bold text-gold mt-0.5">0 / 19</div>
+        </button>
+        <button onclick="openCollectionFromTitle('ranking')" class="surface rounded-xl py-2 px-1 active:scale-95 transition">
+          <div class="text-[9px] text-muted">ランキング</div>
+          <div id="title-stat-titles" class="tabular text-xs font-bold text-[#3FA876] mt-0.5">0 / 34</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 共通ヘッダー ==================== -->
+  <header class="shrink-0 h-[44px] px-3 bg-black/35 hair-b flex items-center justify-between z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <button onclick="returnToTitleScreen()" class="w-7 h-7 rounded-lg elevated flex items-center justify-center text-gold shrink-0 active:scale-95" title="タイトルへ戻る">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+      <div class="min-w-0 flex items-center gap-1.5">
+        <span class="text-[11px] font-extrabold tracking-wider text-[#F4F5F0] truncate">TURF SLOT LEGENDS</span>
+        <span id="header-league-badge" class="hidden px-1.5 py-0.5 rounded text-[8px] font-bold shrink-0">地方ナイター</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-speed" onclick="toggleSpeed()" class="px-2 py-1 rounded-lg elevated text-[10px] font-bold text-muted active:scale-95">
+        通常
+      </button>
+      <button id="btn-sound" onclick="toggleSound()" class="w-7 h-7 rounded-lg elevated flex items-center justify-center text-muted active:scale-95" title="効果音切替">
+        <svg id="icon-sound-on" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" class="hidden w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== メインビューエリア ==================== -->
+  <main class="flex-1 overflow-hidden relative flex flex-col">
+
+    <!-- ① 育成プレイ画面 -->
+    <section id="view-play" class="flex-1 flex flex-col justify-between p-3 gap-2.5 overflow-hidden">
+
+      <!-- 上部：競走馬ステータス＆大きな顔イラスト -->
+      <div class="surface rounded-2xl p-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div id="hud-face-box" class="w-[100px] h-[100px] rounded-xl bg-[#080F0C] border border-white/12 p-1 flex items-center justify-center shrink-0 overflow-hidden"></div>
+
+          <div class="flex-1 min-w-0 flex flex-col justify-between h-[100px]">
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span id="hud-phase-badge" class="px-1.5 py-0.5 rounded bg-[#D4B475]/20 text-gold border border-[#D4B475]/40 font-bold text-[10px] tabular shrink-0">当夏</span>
+                <span id="hud-class-badge" class="px-1.5 py-0.5 rounded elevated text-[9px] font-bold text-[#F4F5F0] shrink-0">未出走</span>
+              </div>
+              <h2 id="hud-name" class="text-[15px] font-black text-[#F4F5F0] truncate mt-1 leading-tight">ミライノカケラ</h2>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-muted truncate">
+                <span id="hud-sex-coat" class="font-medium text-[#D5DDD8]">牡・鹿毛</span>
+                <span class="opacity-40">/</span>
+                <span id="hud-apt-known" class="font-medium text-gold">適性 未判明</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 pt-1.5 hair-t text-left">
+              <div>
+                <div class="text-[8px] text-muted">獲得賞金</div>
+                <div id="hud-prize" class="tabular text-[11px] font-bold text-gold mt-0.5">0万</div>
+              </div>
+              <div>
+                <div class="text-[8px] text-muted">繁殖価値</div>
+                <div id="hud-breed" class="tabular text-[11px] font-bold text-[#F4F5F0] mt-0.5">500pt</div>
+              </div>
+              <div>
+                <div class="text-[8px] text-muted">通算戦績</div>
+                <div id="hud-record" class="tabular text-[11px] font-bold text-[#F4F5F0] mt-0.5">0戦0勝</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5ステータスバー -->
+        <div id="stat-bars-grid" class="grid grid-cols-5 gap-2 mt-2.5 pt-2.5 hair-t rounded-lg transition-all">
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[8px] text-muted font-medium">スピード</span>
+              <span id="stat-spd" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
+            </div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-spd" class="h-full bg-[#6FAAD4] transition-all duration-300" style="width:20%"></div></div>
+            <div id="tier-spd" class="text-[8px] text-muted mt-0.5 truncate">未完成</div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[8px] text-muted font-medium">スタミナ</span>
+              <span id="stat-sta" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
+            </div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-sta" class="h-full bg-[#3FA876] transition-all duration-300" style="width:20%"></div></div>
+            <div id="tier-sta" class="text-[8px] text-muted mt-0.5 truncate">未完成</div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[8px] text-muted font-medium">根性</span>
+              <span id="stat-gut" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
+            </div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-gut" class="h-full bg-[#D99B38] transition-all duration-300" style="width:20%"></div></div>
+            <div id="tier-gut" class="text-[8px] text-muted mt-0.5 truncate">未完成</div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[8px] text-muted font-medium">人気</span>
+              <span id="stat-pop" class="tabular text-[11px] font-bold text-[#F4F5F0]">15</span>
+            </div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-pop" class="h-full bg-[#D4B475] transition-all duration-300" style="width:15%"></div></div>
+            <div id="tier-pop" class="text-[8px] text-muted mt-0.5 truncate">無名</div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[8px] text-muted font-medium">疲労</span>
+              <span id="stat-fat" class="tabular text-[11px] font-bold text-[#C95B5B]">0%</span>
+            </div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-fat" class="h-full bg-[#C95B5B] transition-all duration-300" style="width:0%"></div></div>
+            <div id="hud-buff-tags" class="text-[8px] text-gold mt-0.5 truncate">良好</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中段1：アイテム＆公式グッズポケット -->
+      <div class="surface rounded-xl px-2.5 py-2 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <button id="tab-pocket-items" onclick="switchPocketTab('items')" class="px-2.5 py-0.5 rounded-md bg-[#D4B475] text-[#0B1410] text-[10px] font-bold">
+              アイテム <span id="item-count" class="tabular">1</span>/5
+            </button>
+            <button id="tab-pocket-goods" onclick="switchPocketTab('goods')" class="px-2.5 py-0.5 rounded-md elevated text-muted text-[10px] font-bold">
+              公式グッズ <span id="goods-count" class="tabular">0</span>
+            </button>
+          </div>
+          <span class="text-[9px] text-muted">タップで使用</span>
+        </div>
+        <div id="item-pocket-list" class="flex gap-1.5 overflow-x-auto no-scrollbar min-h-[30px] items-center"></div>
+      </div>
+
+      <!-- 中段2：イベント＆実況レポート -->
+      <div class="surface flex-1 min-h-0 rounded-xl p-3 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span id="ev-tag" class="px-2 py-0.5 rounded elevated text-[9px] font-bold text-gold tracking-wider">育成開始</span>
+          <span id="ev-reward" class="tabular text-[10px] font-bold text-[#3FA876] truncate"></span>
+        </div>
+        <div class="my-auto py-1">
+          <h3 id="ev-title" class="text-[13px] font-bold text-[#F4F5F0] leading-snug">牧場での新たな一歩</h3>
+          <p id="ev-desc" class="text-[11px] text-muted leading-relaxed mt-0.5 line-clamp-2">スロットを回して季節を進めよう。AUTOを使えば全自動で進行します。</p>
+        </div>
+        <div class="flex items-center justify-between text-[9px] text-muted hair-t pt-1.5">
+          <span id="ev-ex-progress">EX条件: GⅠ制覇 または 賞金35,000万</span>
+          <span id="ev-expect" class="font-bold text-gold tabular">期待度 3/5</span>
+        </div>
+      </div>
+
+      <!-- 下部：目に優しいスロット筐体（3リール＆5リールEX） -->
+      <div class="surface rounded-2xl p-2.5 shrink-0">
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <span id="slot-mode-label" class="text-[9px] font-bold tracking-[0.14em] text-gold uppercase">3 REEL STANDARD</span>
+          <span id="slot-phase-hint" class="text-[9px] text-muted font-medium">牧場育成期</span>
+        </div>
+
+        <div id="reels-container" class="grid grid-cols-3 gap-1.5 bg-[#080F0C] p-1.5 rounded-xl border border-white/10">
+          <div class="reel-cell h-[52px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold text-muted">調教</span>
+          </div>
+          <div class="reel-cell h-[52px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold text-muted">根性</span>
+          </div>
+          <div class="reel-cell h-[52px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold text-muted">覚醒</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mt-2">
+          <button id="btn-auto" onclick="toggleAuto()" class="col-span-1 py-2.5 rounded-xl elevated flex flex-col items-center justify-center active:scale-[0.97] transition">
+            <span id="auto-btn-label" class="text-[10px] font-bold text-gold tracking-wider leading-none">AUTO</span>
+            <span id="auto-status-text" class="text-[9px] font-medium text-muted mt-0.5">OFF</span>
+          </button>
+          <button id="btn-spin" onclick="handleSpinClick()" class="col-span-3 py-2.5 rounded-xl bg-[#D4B475] hover:bg-[#DFC388] text-[#0B1410] font-black text-xs tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span id="btn-spin-label">スロットを回す</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 称号・トレカ枠図鑑画面 -->
+    <section id="view-titles" class="hidden flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+      <div class="surface rounded-2xl p-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-gold tracking-wider">トレカフレーム収集図鑑</h2>
+          <span id="frame-collect-count" class="tabular text-xs font-bold text-[#F4F5F0]">0 / 19</span>
+        </div>
+        <p class="text-[10px] text-muted mt-0.5">基本7ランク＋条件別スペシャルパラレル12種</p>
+        <div id="frame-grid" class="grid grid-cols-2 gap-1.5 mt-2.5"></div>
+      </div>
+
+      <div class="surface rounded-2xl p-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-gold tracking-wider">獲得称号コレクション</h2>
+          <span id="title-collect-count" class="tabular text-xs font-bold text-[#F4F5F0]">0 / 34</span>
+        </div>
+        <div id="title-list" class="space-y-1.5 mt-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ③ 歴代賞金ランキング画面 -->
+    <section id="view-ranking" class="hidden flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5">
+      <div class="surface rounded-2xl p-3">
+        <h2 class="text-xs font-bold text-gold tracking-wider">歴代獲得賞金ランキング TOP15</h2>
+        <p class="text-[10px] text-muted mt-0.5">殿堂入りライバル馬と自分の育成馬による賞金記録</p>
+        <div id="ranking-list" class="space-y-1.5 mt-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ④ 厩舎履歴画面 -->
+    <section id="view-history" class="hidden flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5">
+      <div class="surface rounded-2xl p-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-gold tracking-wider">厩舎メモリアル履歴</h2>
+          <button onclick="returnToTitleScreen()" class="px-2.5 py-1 rounded-lg bg-[#D4B475] text-[#0B1410] font-bold text-[10px]">新馬を育成</button>
+        </div>
+        <div id="history-list" class="space-y-2 mt-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 下部ナビゲーション（4タブ） -->
+  <nav id="bottom-nav" class="shrink-0 grid grid-cols-4 bg-[#080F0C] hair-t z-20">
+    <button onclick="switchTab('play')" id="nav-play" class="py-2 flex flex-col items-center justify-center gap-1 text-gold border-t-2 border-[#D4B475]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+      <span class="text-[9px] font-bold">育成</span>
+    </button>
+    <button onclick="switchTab('titles')" id="nav-titles" class="py-2 flex flex-col items-center justify-center gap-1 text-muted border-t-2 border-transparent">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span class="text-[9px] font-bold">称号・図鑑</span>
+    </button>
+    <button onclick="switchTab('ranking')" id="nav-ranking" class="py-2 flex flex-col items-center justify-center gap-1 text-muted border-t-2 border-transparent">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span class="text-[9px] font-bold">ランキング</span>
+    </button>
+    <button onclick="switchTab('history')" id="nav-history" class="py-2 flex flex-col items-center justify-center gap-1 text-muted border-t-2 border-transparent">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span class="text-[9px] font-bold">厩舎履歴</span>
+    </button>
+  </nav>
+
+  <!-- ==================== オーバーレイ・モーダル群 ==================== -->
+
+  <!-- ① EXステージ突入プレステージ演出 -->
+  <div id="overlay-ex-enter" class="hidden absolute inset-0 z-[56] bg-[#160B0E]/96 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+    <div class="px-3 py-1 rounded border border-[#E5C88B]/60 text-[#E5C88B] text-[10px] font-bold tracking-[0.24em] mb-3">EXTRA STAGE UNLOCKED</div>
+    <h2 class="text-2xl font-black text-[#F4F5F0] tracking-wider">5 REEL EX MODE</h2>
+    <p class="text-xs text-[#D5BFC6] mt-2 leading-relaxed">選ばれし実力馬のみが挑む国際最高峰の舞台へ。<br>スロットが5リールへ拡張され、世界制覇への挑戦が始まる。</p>
+  </div>
+
+  <!-- ② レース自動演出カットイン（連打なし・全自動） -->
+  <div id="overlay-race" class="hidden absolute inset-0 z-50 bg-[#080F0C]/95 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+    <div id="race-cutin-badge" class="px-3 py-1 rounded-md border border-[#D4B475]/50 text-gold font-bold text-[10px] tracking-[0.18em] mb-2">GⅠ RACE</div>
+    <h2 id="race-cutin-title" class="text-xl font-black text-[#F4F5F0]">日本ダービー</h2>
+    <p id="race-cutin-sub" class="text-xs text-muted font-medium mt-1">芝・中距離</p>
+    <div class="w-full my-5 p-4 rounded-xl surface">
+      <p id="race-cutin-call" class="text-xs font-bold text-[#F4F5F0] leading-relaxed">ゲートが開いた。好位置につけて第4コーナーへ。</p>
+    </div>
+    <div class="w-48 h-1 bg-white/10 rounded-full overflow-hidden">
+      <div id="race-cutin-bar" class="h-full bg-[#D4B475] transition-all duration-300" style="width:20%"></div>
+    </div>
+  </div>
+
+  <!-- ③ 繁殖・地方路線分岐モーダル -->
+  <div id="modal-choice" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full rounded-2xl surface p-5 space-y-3.5 text-center border-[#D4B475]/50">
+      <span id="choice-badge" class="px-2.5 py-0.5 rounded bg-[#D4B475]/15 text-gold border border-[#D4B475]/40 text-[9px] font-bold tracking-widest">DECISION</span>
+      <h3 id="choice-title" class="text-base font-bold text-[#F4F5F0]">進路の選択</h3>
+      <p id="choice-desc" class="text-xs text-muted leading-relaxed"></p>
+      <div class="space-y-2 pt-1">
+        <button id="btn-choice-a" class="w-full py-2.5 rounded-xl bg-[#D4B475] text-[#0B1410] font-black text-xs active:scale-[0.98]"></button>
+        <button id="btn-choice-b" class="w-full py-2.5 rounded-xl elevated text-[#F4F5F0] font-bold text-xs active:scale-[0.98]"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ グッズ使用フェイク強化＆大喜び演出 -->
+  <div id="overlay-goods" class="hidden absolute inset-0 z-[55] bg-black/85 backdrop-blur-sm flex items-center justify-center p-5 text-center">
+    <div class="w-full rounded-2xl surface border-[#D4B475]/50 p-5 space-y-3">
+      <div class="text-[9px] font-bold text-gold tracking-[0.2em]">OFFICIAL MERCHANDISE</div>
+      <h3 id="goods-ov-title" class="text-sm font-bold text-[#F4F5F0]">公式グッズ</h3>
+      <div id="goods-ov-face" class="w-24 h-24 mx-auto rounded-xl bg-[#080F0C] border border-white/15 p-1"></div>
+      <div id="goods-ov-fake" class="text-sm font-black text-gold">スピード +99!? / 勝負根性 MAX!!</div>
+      <div id="goods-ov-punchline" class="text-[11px] font-medium text-muted">陣営も愛馬も大喜びしている</div>
+    </div>
+  </div>
+
+  <!-- ⑤ 本格コレクタブル・トレカ風リザルトモーダル（賞金ランキング表記なし・1画面完結） -->
+  <div id="modal-retire" class="hidden absolute inset-0 z-[60] bg-[#060908]/98 flex flex-col overflow-hidden">
+    <div id="retire-scroll-area" class="flex-1 overflow-y-auto no-scrollbar p-3 flex flex-col items-center justify-start">
+
+      <!-- 本格トレカ本体 -->
+      <div id="memorial-card" class="w-full max-w-[360px] rounded-2xl p-3 border-2 card-foil-sheen relative shrink-0 overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between pb-2 hair-b">
+          <div class="flex items-center gap-1.5">
+            <span id="res-rank-badge" class="px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-[#D4B475] text-[#0B1410]">LEGEND</span>
+            <span id="res-parallel-badge" class="hidden px-1.5 py-0.5 rounded bg-black/50 border border-[#D4B475]/60 text-[8px] font-bold text-gold tracking-widest">PARALLEL</span>
+          </div>
+          <div class="flex items-center gap-2 text-[9px] font-bold text-white/75 tabular">
+            <span id="res-league-tag">JRA</span>
+            <span id="res-serial">NO.0001</span>
+          </div>
+        </div>
+
+        <div class="mt-2.5 rounded-xl bg-black/45 border border-white/15 p-2.5 flex items-center gap-3 relative overflow-hidden">
+          <div id="res-horse-face" class="w-[104px] h-[104px] rounded-xl bg-[#080F0C]/90 border border-white/15 p-1 flex items-center justify-center shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="res-epithet" class="text-[9px] font-bold text-gold tracking-wide truncate">『二つ名』</div>
+            <h3 id="res-name" class="text-lg font-black text-[#F4F5F0] truncate leading-tight mt-0.5">馬名</h3>
+            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              <span id="res-sex-coat" class="px-1.5 py-0.5 rounded bg-black/50 border border-white/10 text-[9px] font-bold text-[#F4F5F0]">牡・鹿毛</span>
+              <span id="res-class" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#D4B475]/20 text-gold border border-[#D4B475]/40">GⅠ馬</span>
+              <span id="res-phase-end" class="px-1.5 py-0.5 rounded bg-black/50 text-[9px] font-medium text-muted tabular">6秋</span>
+            </div>
+            <div id="res-wins-wrap" class="mt-2 hidden">
+              <div id="res-wins-list" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 bg-black/40 rounded-xl p-2.5 border border-white/10 space-y-2">
+          <div class="flex items-baseline justify-between">
+            <span class="text-[9px] font-bold text-muted tracking-wider">通算戦績</span>
+            <span id="res-record-full" class="tabular text-xs font-black text-[#F4F5F0]">18戦9勝 [9-4-2-3]</span>
+          </div>
+          <div class="flex items-center justify-between text-[9px] text-muted">
+            <span id="res-graded-counts" class="tabular">GⅠ 2勝 / 重賞 4勝</span>
+            <span id="res-marking-tag" class="text-gold font-bold">白徴: 流星（細）</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 pt-2 hair-t text-center">
+            <div>
+              <div class="text-[8px] text-muted">獲得賞金</div>
+              <div id="res-prize" class="tabular text-[11px] font-bold text-gold mt-0.5">0万</div>
+            </div>
+            <div>
+              <div class="text-[8px] text-muted">繁殖価値</div>
+              <div id="res-breed" class="tabular text-[11px] font-bold text-[#F4F5F0] mt-0.5">0pt</div>
+            </div>
+            <div>
+              <div class="text-[8px] text-muted">人気</div>
+              <div id="res-pop" class="tabular text-[11px] font-bold text-[#F4F5F0] mt-0.5">80</div>
+            </div>
+            <div>
+              <div class="text-[8px] text-muted">グッズ</div>
+              <div id="res-goods-cnt" class="tabular text-[11px] font-bold text-[#3FA876] mt-0.5">0種</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2 bg-black/40 rounded-xl px-2.5 py-2 border border-white/10 text-[9px] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-muted tracking-wider">裏プロフィール</span>
+            <span id="res-discovery-badge" class="px-1.5 py-0.5 rounded text-[8px] font-bold">完全開花</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-2">
+            <div class="flex justify-between"><span class="text-muted">真の適性</span><b id="res-true-apt" class="text-[#F4F5F0]">芝/中距離</b></div>
+            <div class="flex justify-between"><span class="text-muted">気性/素質</span><b id="res-true-tl" class="text-gold">素直/運77</b></div>
+          </div>
+          <div class="flex justify-between pt-1 hair-t">
+            <span class="text-muted shrink-0 mr-2">引退理由</span>
+            <b id="res-reason-text" class="text-[#F4F5F0] text-right truncate">有終の美を飾って引退</b>
+          </div>
+        </div>
+
+        <div class="mt-2 flex items-center justify-between text-[8px] text-white/50 tracking-widest">
+          <span>TURF SLOT LEGENDS • ARCHIVE</span>
+          <button id="btn-toggle-parallel" onclick="toggleCardParallelView()" class="hidden px-2 py-0.5 rounded bg-black/50 border border-white/20 text-gold font-bold active:scale-95">
+            基本枠を見る
+          </button>
+        </div>
+      </div>
+
+      <div id="ss-exit-hint" class="hidden mt-4 text-xs text-muted font-bold">
+        画面をタップすると通常表示に戻ります
+      </div>
+
+      <!-- ファーストビュー直下：押しやすい「もう一度遊ぶ」＋スクショ＆PNG保存 -->
+      <div id="retire-actions" class="w-full max-w-[360px] mt-3 space-y-2.5 pb-6 shrink-0">
+        <button onclick="closeRetireAndStartNew()" class="w-full py-3.5 rounded-xl bg-[#D4B475] hover:bg-[#DFC388] text-[#0B1410] font-black text-sm tracking-wider active:scale-[0.98] transition">
+          もう一度遊ぶ（新馬を育成する）
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="enterScreenshotMode()" class="py-2.5 rounded-xl elevated text-[#F4F5F0] font-bold text-xs active:scale-[0.98]">
+            スクショ専用表示
+          </button>
+          <button onclick="exportCardPNG()" class="py-2.5 rounded-xl elevated text-gold font-bold text-xs active:scale-[0.98]">
+            PNG画像保存
+          </button>
+        </div>
+
+        <div class="surface rounded-xl p-3">
+          <div class="text-[10px] font-bold text-muted mb-2 text-center tracking-wider">戦績をシェア</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="shareSNS('x')" class="py-2 rounded-lg elevated text-[#F4F5F0] font-bold text-[11px] active:scale-95">X</button>
+            <button onclick="shareSNS('line')" class="py-2 rounded-lg elevated text-[#3FA876] font-bold text-[10px] active:scale-95">LINE</button>
+            <button onclick="shareSNS('threads')" class="py-2 rounded-lg elevated text-[#F4F5F0] font-bold text-[9px] active:scale-95">Threads</button>
+            <button onclick="shareSNS('copy')" class="py-2 rounded-lg elevated text-gold font-bold text-[10px] active:scale-95">コピー</button>
+            <button onclick="shareSNS('native')" class="py-2 rounded-lg elevated text-[#F4F5F0] font-bold text-[10px] active:scale-95">共有</button>
+          </div>
+        </div>
+
+        <div id="res-goods-box" class="hidden surface rounded-xl p-3">
+          <div class="text-[10px] font-bold text-gold mb-1.5">制作された公式グッズ</div>
+          <div id="res-goods-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="res-titles-box" class="hidden surface rounded-xl p-3">
+          <div class="text-[10px] font-bold text-gold mb-1.5">今回の新獲得称号</div>
+          <div id="res-titles-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="surface rounded-xl p-3">
+          <div class="text-[10px] font-bold text-muted mb-1.5">全レース出走履歴</div>
+          <div id="res-race-history" class="space-y-1 max-h-44 overflow-y-auto no-scrollbar text-[10px]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ==========================================================================
+   1. Web Audio API 効果音
+   ========================================================================== */
+const SoundFX = {
+  ctx: null, enabled: true,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, type = 'sine', dur = 0.1, vol = 0.11, delay = 0) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.01);
+    } catch (e) {}
+  },
+  spin() {
+    this.tone(220, 'triangle', 0.04, 0.09, 0);
+    this.tone(330, 'triangle', 0.04, 0.08, 0.03);
+  },
+  tick() { this.tone(620, 'sine', 0.015, 0.025, 0); },
+  stop(idx = 0) {
+    this.tone(150 + idx * 22, 'triangle', 0.07, 0.15, 0);
+    this.tone(440 + idx * 60, 'sine', 0.04, 0.06, 0.01);
+  },
+  reach() {
+    [493, 587, 740].forEach((f, i) => this.tone(f, 'triangle', 0.06, 0.07, i * 0.045));
+  },
+  good() { this.tone(523, 'triangle', 0.11, 0.12, 0); this.tone(784, 'triangle', 0.16, 0.12, 0.08); },
+  bad()  { this.tone(220, 'triangle', 0.14, 0.09, 0); this.tone(175, 'triangle', 0.18, 0.09, 0.1); },
+  goodsJingle() {
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 'triangle', 0.14, 0.11, i * 0.055));
+  },
+  fanfare() {
+    [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, 'triangle', 0.18, 0.12, i * 0.085));
+  },
+  exFanfare() {
+    [392, 523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.22, 0.13, i * 0.08));
+  }
+};
+
+/* ==========================================================================
+   2. マスターデータ（絵文字ゼロ・実馬名排除・牡牝セ対応・流星9種）
+   ========================================================================== */
+const PHASES = [
+  { id: '0s', short: '当夏', age: 0, season: '夏', type: 'grow' },
+  { id: '0w', short: '当冬', age: 0, season: '冬', type: 'grow' },
+  { id: '1s', short: '1夏',  age: 1, season: '夏', type: 'grow' },
+  { id: '1w', short: '1冬',  age: 1, season: '冬', type: 'grow' },
+  { id: '2w', short: '2冬',  age: 2, season: '冬', type: 'grow' },
+  { id: '2p', short: '2春',  age: 2, season: '春', type: 'prep' },
+  { id: '2s', short: '2夏',  age: 2, season: '夏', type: 'race' },
+  { id: '2a', short: '2秋',  age: 2, season: '秋', type: 'race' },
+  { id: '3w', short: '3冬',  age: 3, season: '冬', type: 'race' },
+  { id: '3p', short: '3春',  age: 3, season: '春', type: 'race' },
+  { id: '3s', short: '3夏',  age: 3, season: '夏', type: 'race' },
+  { id: '3a', short: '3秋',  age: 3, season: '秋', type: 'race' },
+  { id: '4w', short: '4冬',  age: 4, season: '冬', type: 'race' },
+  { id: '4p', short: '4春',  age: 4, season: '春', type: 'race' },
+  { id: '4s', short: '4夏',  age: 4, season: '夏', type: 'race' },
+  { id: '4a', short: '4秋',  age: 4, season: '秋', type: 'race' },
+  { id: '5w', short: '5冬',  age: 5, season: '冬', type: 'race' },
+  { id: '5p', short: '5春',  age: 5, season: '春', type: 'race' },
+  { id: '5s', short: '5夏',  age: 5, season: '夏', type: 'race' },
+  { id: '5a', short: '5秋',  age: 5, season: '秋', type: 'race' },
+  { id: '6w', short: '6冬',  age: 6, season: '冬', type: 'race' },
+  { id: '6p', short: '6春',  age: 6, season: '春', type: 'race' },
+  { id: '6s', short: '6夏',  age: 6, season: '夏', type: 'race' },
+  { id: '6a', short: '6秋',  age: 6, season: '秋', type: 'race' }
+];
+
+const CLASSES = ['未出走', '未勝利', '1勝クラス', '2勝クラス', '3勝クラス', 'オープン', '重賞馬', 'GⅠ馬'];
+const TEMPERS = ['おっとり', '素直', '気性荒め', '激昂気質'];
+
+const COAT_NAMES = {
+  bay: '鹿毛', darkbay: '黒鹿毛', chestnut: '栗毛', gray: '芦毛',
+  brown: '青鹿毛', black: '青毛', liver: '栃栗毛', white: '白毛'
+};
+const COAT_COLORS = {
+  bay:      { body: '#85461E', shade: '#663313', mane: '#1A110B', muzzle: '#B89270' },
+  darkbay:  { body: '#472716', shade: '#331A0D', mane: '#100A07', muzzle: '#876852' },
+  chestnut: { body: '#A85724', shade: '#874217', mane: '#6E3111', muzzle: '#CFA47C' },
+  gray:     { body: '#B8C2CC', shade: '#929EA8', mane: '#5C6873', muzzle: '#828E99' },
+  brown:    { body: '#2E1E16', shade: '#1F140E', mane: '#0D0907', muzzle: '#6B5242' },
+  black:    { body: '#1A2029', shade: '#10141A', mane: '#080A0D', muzzle: '#47515E' },
+  liver:    { body: '#632919', shade: '#4A1C10', mane: '#38150C', muzzle: '#99644C' },
+  white:    { body: '#EDEFF2', shade: '#D6DBE0', mane: '#C7CDD4', muzzle: '#E8C5C8' }
+};
+const COAT_WEIGHTS = [
+  { id: 'bay',      weight: 48.0 },
+  { id: 'darkbay',  weight: 20.0 },
+  { id: 'chestnut', weight: 18.0 },
+  { id: 'gray',     weight: 8.0  },
+  { id: 'brown',    weight: 4.5  },
+  { id: 'black',    weight: 1.0  },
+  { id: 'liver',    weight: 0.4  },
+  { id: 'white',    weight: 0.1  }
+];
+
+const MARKINGS = [
+  { id: 'none',          name: 'なし（無徴）',  weight: 20, striking: false },
+  { id: 'star',          name: '星',            weight: 20, striking: false },
+  { id: 'crescent',      name: '三日月星',      weight: 9,  striking: true  },
+  { id: 'stripe_thin',   name: '流星（細）',    weight: 18, striking: false },
+  { id: 'blaze_wide',    name: '大流星（太）',  weight: 11, striking: true  },
+  { id: 'curved_stripe', name: '曲がり流星',    weight: 8,  striking: false },
+  { id: 'snip',          name: '鼻白',          weight: 6,  striking: false },
+  { id: 'star_snip',     name: '星鼻白',        weight: 5,  striking: false },
+  { id: 'bald_face',     name: '作・白面',      weight: 3,  striking: true  }
+];
+
+function rollRealisticCoat() {
+  const r = Math.random() * 100;
+  let acc = 0;
+  for (const cw of COAT_WEIGHTS) { acc += cw.weight; if (r < acc) return cw.id; }
+  return 'bay';
+}
+
+function rollFacialMarking(coat, preferStriking = false) {
+  if (coat === 'white') return 'none';
+  if (preferStriking && Math.random() < 0.72) {
+    const strikePool = MARKINGS.filter(m => m.striking);
+    return strikePool[Math.floor(Math.random() * strikePool.length)].id;
+  }
+  const total = MARKINGS.reduce((s, m) => s + m.weight, 0);
+  let r = Math.random() * total;
+  for (const m of MARKINGS) { r -= m.weight; if (r <= 0) return m.id; }
+  return 'none';
+}
+
+function getMarkingName(id) {
+  return (MARKINGS.find(m => m.id === id) || MARKINGS[0]).name;
+}
+
+const MOODS = [
+  { id: 'focused', trainMult: 1.15, raceBonus: 3,  popBonus: 1, fatMult: 0.95 },
+  { id: 'fire',    trainMult: 1.25, raceBonus: 6,  popBonus: 2, fatMult: 1.15 },
+  { id: 'zoned',   trainMult: 1.30, raceBonus: 8,  popBonus: 3, fatMult: 1.05 },
+  { id: 'happy',   trainMult: 1.10, raceBonus: 4,  popBonus: 4, fatMult: 0.90 },
+  { id: 'relaxed', trainMult: 1.00, raceBonus: 2,  popBonus: 2, fatMult: 0.80 },
+  { id: 'hungry',  trainMult: 1.08, raceBonus: 1,  popBonus: 3, fatMult: 0.95 },
+  { id: 'sleepy',  trainMult: 0.82, raceBonus: -4, popBonus: 1, fatMult: 0.85 },
+  { id: 'nervous', trainMult: 0.88, raceBonus: -5, popBonus: 0, fatMult: 1.18 },
+  { id: 'angry',   trainMult: 0.92, raceBonus: -3, popBonus: 1, fatMult: 1.25 },
+  { id: 'hyped',   trainMult: 1.12, raceBonus: -2, popBonus: 2, fatMult: 1.30 }
+];
+
+const NAME_PREFIX = ['ミライノ', 'アオゾラ', 'ギンガノ', 'カゼノ', 'ホシゾラ', 'ハヤテノ', 'アカツキ', 'スイセイ', 'ヒカリノ', 'ユメノ', 'タイヨウ', 'ギンレイ', 'コハクノ', 'シデンノ', 'リュウセイ', 'セイウンノ', 'クロガネ', 'ハクギンノ', 'アマネク', 'キセキノ'];
+const NAME_SUFFIX = ['カケラ', 'ハヤテ', 'ツバサ', 'コドウ', 'キセキ', 'センコウ', 'ハオウ', 'レジェンド', 'ホープ', 'トップ', 'クラウン', 'シャイン', 'メテオ', 'ストーム', 'ブレイブ', 'ナイト', 'スター', 'ビート', 'ソング', 'フューチャー'];
+
+// 全22種の実用アイテム
+const ITEMS_DB = [
+  { id: 'carrot',    name: '特選ニンジン',       rarity: 'N',   desc: '気分を前向きにし人気微増' },
+  { id: 'sugar',     name: '黒糖おやつ',         rarity: 'N',   desc: '現在の気分をリセット' },
+  { id: 'hood',      name: 'メンコ',             rarity: 'R',   desc: '入れ込み・怒りを鎮める' },
+  { id: 'blinker',   name: 'ブリンカー',         rarity: 'R',   desc: '眠気から集中・闘志へ切替' },
+  { id: 'shadow',    name: 'シャドーロール',     rarity: 'R',   desc: '緊張緩和＋スピード微増' },
+  { id: 'ice',       name: '冷却アイシング',     rarity: 'N',   desc: '脚部疲労 -18%' },
+  { id: 'massage',   name: '特製マッサージ',     rarity: 'R',   desc: '脚部疲労 -32%＋穏やかへ' },
+  { id: 'onsen',     name: '温泉療養チケット',   rarity: 'SR',  desc: '脚部疲労 -55%＋リフレッシュ' },
+  { id: 'horseshoe', name: '黄金の蹄鉄',         rarity: 'SSR', desc: '所持で故障引退を1度回避' },
+  { id: 'hill',      name: '坂路ハードメニュー', rarity: 'R',   desc: 'スピード・スタミナ強化' },
+  { id: 'photo',     name: '名物フォトブック',   rarity: 'R',   desc: 'ファン人気を大きく上昇' },
+  { id: 'feed',      name: '伝説の飼い葉',       rarity: 'SR',  desc: '全基礎能力を底上げ' },
+  { id: 'note',      name: '名伯楽の特訓ノート', rarity: 'SR',  desc: '次フェーズの成長量2倍' },
+  { id: 'temper',    name: '気性矯正レシピ',     rarity: 'R',   desc: '気性を穏やかに矯正' },
+  { id: 'memo',      name: '適性ローテメモ',     rarity: 'R',   desc: '3フェーズ間、適性路線へ誘導' },
+  { id: 'binoc',     name: '調教師の双眼鏡',     rarity: 'SR',  desc: '未判明の適性を1つ発掘' },
+  { id: 'clover',    name: '四つ葉のクローバー', rarity: 'SR',  desc: '運を高め好展開を呼ぶ' },
+  { id: 'agent',     name: '名エージェント推薦状', rarity: 'SR', desc: '3フェーズ間、最適路線誘導' },
+  { id: 'whip',      name: '勝負のムチ',         rarity: 'SR',  desc: '次走の勝率を大幅ブースト' },
+  { id: 'press',     name: '血統プレスリリース', rarity: 'SR',  desc: '繁殖価値 +1,800pt' },
+  { id: 'key5',      name: '5リール解放キー',    rarity: 'SSR', desc: '次フェーズ強制5リール' },
+  { id: 'invite',    name: '海外遠征の招待状',   rarity: 'SSR', desc: 'EX突入条件緩和＆継続率大幅UP' }
+];
+
+const GOODS_TEMPLATES = [
+  { key: 'towel',   suffix: '応援マフラータオル',   threshold: 88, tier: 'mid' },
+  { key: 'keyhold', suffix: '勝負服アクキー',       threshold: 89, tier: 'mid' },
+  { key: 'tote',    suffix: 'ゼッケン型トート',     threshold: 91, tier: 'high' },
+  { key: 'plush_s', suffix: '特製ぬいぐるみ(S)',    threshold: 93, tier: 'high' },
+  { key: 'pouch',   suffix: 'メンコ型ポーチ',       threshold: 95, tier: 'high' },
+  { key: 'card',    suffix: 'キラメモリアルトレカ', threshold: 97, tier: 'top' },
+  { key: 'plush_l', suffix: '特大ぬいぐるみ',       threshold: 98, tier: 'top' },
+  { key: 'book',    suffix: '公式写真集',           threshold: 99, tier: 'top' }
+];
+const BUZZ_GOODS_TEMPLATES = [
+  { key: 'buzz_badge',   suffix: '話題の限定缶バッジ',    tier: 'buzz' },
+  { key: 'buzz_sticker', suffix: 'SNS発・応援ステッカー', tier: 'buzz' },
+  { key: 'buzz_towel',   suffix: '電撃企画応援タオル',    tier: 'buzz' }
+];
+
+const RACES_DB = [
+  { name: '新馬戦',             league: 'jra', grade: 1, minClass: 0, maxClass: 0, seasons: ['夏','秋','冬'], minAge: 2, maxAge: 3, sex: 'all', surf: 'any', dist: 'any' },
+  { name: '未勝利戦',           league: 'jra', grade: 1, minClass: 0, maxClass: 1, seasons: ['冬','春','夏','秋'], minAge: 2, maxAge: 3, sex: 'all', surf: 'any', dist: 'any' },
+  { name: '1勝クラス特別',      league: 'jra', grade: 2, minClass: 2, maxClass: 2, seasons: ['冬','春','夏','秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'any', dist: 'any' },
+  { name: '2勝クラス特別',      league: 'jra', grade: 2, minClass: 3, maxClass: 3, seasons: ['冬','春','夏','秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'any', dist: 'any' },
+  { name: '3勝クラス準オープン',league: 'jra', grade: 3, minClass: 4, maxClass: 4, seasons: ['冬','春','夏','秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'any', dist: 'any' },
+
+  { name: '函館2歳S',           league: 'jra', grade: 4, minClass: 2, maxClass: 7, seasons: ['夏'], minAge: 2, maxAge: 2, sex: 'all', surf: '芝', dist: '短距離' },
+  { name: '新潟2歳S',           league: 'jra', grade: 4, minClass: 2, maxClass: 7, seasons: ['夏'], minAge: 2, maxAge: 2, sex: 'all', surf: '芝', dist: 'マイル' },
+  { name: '東京スポーツ杯2歳S', league: 'jra', grade: 5, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 2, maxAge: 2, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: '阪神JF',             league: 'jra', grade: 6, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 2, maxAge: 2, sex: '牝',  surf: '芝', dist: 'マイル', noGelding: true },
+  { name: '朝日杯FS',           league: 'jra', grade: 6, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 2, maxAge: 2, sex: 'all', surf: '芝', dist: 'マイル', noGelding: true },
+  { name: 'ホープフルS',        league: 'jra', grade: 6, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 2, maxAge: 2, sex: 'all', surf: '芝', dist: '中距離', noGelding: true },
+  { name: '全日本2歳優駿',      league: 'both',grade: 6, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 2, maxAge: 2, sex: 'all', surf: 'ダート', dist: 'マイル' },
+
+  { name: 'スプリングS',       league: 'jra', grade: 5, minClass: 2, maxClass: 7, seasons: ['冬'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '中距離', noGelding: true },
+  { name: '弥生賞',             league: 'jra', grade: 5, minClass: 2, maxClass: 7, seasons: ['冬'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '中距離', noGelding: true },
+  { name: 'フィリーズレビュー', league: 'jra', grade: 5, minClass: 2, maxClass: 7, seasons: ['冬'], minAge: 3, maxAge: 3, sex: '牝',  surf: '芝', dist: '短距離' },
+  { name: '桜花賞',             league: 'jra', grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: '牝',  surf: '芝', dist: 'マイル', noGelding: true },
+  { name: '皐月賞',             league: 'jra', grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '中距離', noGelding: true },
+  { name: '青葉賞',             league: 'jra', grade: 5, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '長距離', noGelding: true },
+  { name: 'NHKマイルC',         league: 'jra', grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: 'マイル', noGelding: true },
+  { name: 'オークス',           league: 'jra', grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: '牝',  surf: '芝', dist: '長距離', noGelding: true },
+  { name: '日本ダービー',       league: 'jra', grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '中距離', noGelding: true },
+  { name: '羽田盃',             league: 'both',grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: '東京ダービー',       league: 'both',grade: 6, minClass: 3, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 3, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: 'ラジオNIKKEI賞',     league: 'jra', grade: 4, minClass: 3, maxClass: 7, seasons: ['夏'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: 'レパードS',          league: 'jra', grade: 4, minClass: 3, maxClass: 7, seasons: ['夏'], minAge: 3, maxAge: 3, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: 'ローズS',            league: 'jra', grade: 5, minClass: 3, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 3, sex: '牝',  surf: '芝', dist: '中距離' },
+  { name: '秋華賞',             league: 'jra', grade: 6, minClass: 4, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 3, sex: '牝',  surf: '芝', dist: '中距離', noGelding: true },
+  { name: '菊花賞',             league: 'jra', grade: 6, minClass: 4, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 3, sex: 'all', surf: '芝', dist: '長距離', noGelding: true },
+  { name: 'ジャパンダートクラシック', league: 'both', grade: 6, minClass: 4, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 3, sex: 'all', surf: 'ダート', dist: '中距離' },
+
+  { name: '中京記念',           league: 'jra', grade: 4, minClass: 5, maxClass: 7, seasons: ['夏'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: 'マイル' },
+  { name: 'マイラーズC',        league: 'jra', grade: 5, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: '芝', dist: 'マイル' },
+  { name: 'フェブラリーS',      league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['冬'], minAge: 4, maxAge: 6, sex: 'all', surf: 'ダート', dist: 'マイル' },
+  { name: '高松宮記念',         league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['冬'], minAge: 4, maxAge: 6, sex: 'all', surf: '芝', dist: '短距離' },
+  { name: '日経賞',             league: 'jra', grade: 5, minClass: 5, maxClass: 7, seasons: ['冬'], minAge: 4, maxAge: 6, sex: 'all', surf: '芝', dist: '長距離' },
+  { name: '大阪杯',             league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: '天皇賞（春）',       league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: '芝', dist: '長距離' },
+  { name: 'ヴィクトリアマイル', league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: '牝',  surf: '芝', dist: 'マイル' },
+  { name: '宝塚記念',           league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '中距離', fanVote: true },
+  { name: '札幌記念',           league: 'jra', grade: 5, minClass: 5, maxClass: 7, seasons: ['夏'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: 'スプリンターズS',    league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '短距離' },
+  { name: '毎日王冠',           league: 'jra', grade: 5, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: 'マイル' },
+  { name: '天皇賞（秋）',       league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: 'エリザベス女王杯',   league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: '牝',  surf: '芝', dist: '中距離' },
+  { name: 'マイルCS',           league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: 'マイル' },
+  { name: 'ジャパンC',          league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '中距離' },
+  { name: 'チャンピオンズC',    league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: '有馬記念',           league: 'jra', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '芝', dist: '長距離', fanVote: true },
+
+  { name: '中山グランドジャンプ', league: 'jra', grade: 6, minClass: 2, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: '障害', dist: '長距離' },
+  { name: '東京ハイジャンプ',   league: 'jra', grade: 5, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '障害', dist: '長距離' },
+  { name: '中山大障害',         league: 'jra', grade: 6, minClass: 2, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: '障害', dist: '長距離' },
+
+  { name: '地方C1ナイター特別',  league: 'nar', grade: 2, minClass: 0, maxClass: 7, seasons: ['冬','春','夏','秋'], minAge: 2, maxAge: 6, sex: 'all', surf: 'ダート', dist: 'any' },
+  { name: '地方A1重賞トライアル',league: 'nar', grade: 3, minClass: 0, maxClass: 7, seasons: ['冬','春','夏','秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'ダート', dist: 'any' },
+  { name: '川崎記念',           league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: 'ダート', dist: '長距離' },
+  { name: 'かしわ記念',         league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['春'], minAge: 4, maxAge: 6, sex: 'all', surf: 'ダート', dist: 'マイル' },
+  { name: '帝王賞',             league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['夏'], minAge: 4, maxAge: 6, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: 'JBCスプリント',      league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'ダート', dist: '短距離' },
+  { name: 'JBCレディスクラシック', league: 'both', grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: '牝', surf: 'ダート', dist: '中距離' },
+  { name: 'JBCクラシック',      league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'ダート', dist: '中距離' },
+  { name: '東京大賞典',         league: 'both',grade: 6, minClass: 5, maxClass: 7, seasons: ['秋'], minAge: 3, maxAge: 6, sex: 'all', surf: 'ダート', dist: '中距離' }
+];
+
+const EX_RACES = [
+  { stage: 1, name: 'ドバイ国際C' },
+  { stage: 2, name: '香港国際C' },
+  { stage: 3, name: '凱旋の門賞' },
+  { stage: 4, name: 'ワールドターフS' },
+  { stage: 5, name: 'ブリーダーズ国際C' }
+];
+
+const CARD_FRAMES = [
+  { id: 'rank_c',      name: 'C：アーカイブ古紙',   type: 'base',     css: 'card-rank-c',      badge: 'C' },
+  { id: 'rank_n',      name: 'N：クラシック銅枠',   type: 'base',     css: 'card-rank-n',      badge: 'N' },
+  { id: 'rank_r',      name: 'R：シルバー光沢',     type: 'base',     css: 'card-rank-r',      badge: 'R' },
+  { id: 'rank_sr',     name: 'SR：シャンパン金',    type: 'base',     css: 'card-rank-sr',     badge: 'SR' },
+  { id: 'rank_ssr',    name: 'SSR：重厚ゴールド',   type: 'base',     css: 'card-rank-ssr',    badge: 'SSR' },
+  { id: 'rank_ur',     name: 'UR：プリズムホロ',    type: 'base',     css: 'card-rank-ur',     badge: 'UR' },
+  { id: 'rank_legend', name: 'LEGEND：虹箔神話',    type: 'base',     css: 'card-rank-legend', badge: 'LEGEND' },
+  { id: 'para_night',      name: 'NIGHT TURF（ナイター砂塵）',   type: 'parallel', css: 'para-night',      badge: 'NIGHT TURF' },
+  { id: 'para_phoenix',    name: 'PHOENIX（不死鳥復活）',        type: 'parallel', css: 'para-phoenix',    badge: 'PHOENIX' },
+  { id: 'para_royal',      name: 'ROYAL BROOD（良血の華）',      type: 'parallel', css: 'para-royal',      badge: 'ROYAL BROOD' },
+  { id: 'para_world',      name: 'WORLD WING（EX世界遠征）',     type: 'parallel', css: 'para-world',      badge: 'WORLD WING' },
+  { id: 'para_undefeated', name: 'UNDEFEATED（無敗クリスタル）', type: 'parallel', css: 'para-undefeated', badge: 'UNDEFEATED' },
+  { id: 'para_idol',       name: 'IDOL STAR（推し馬ライブ）',    type: 'parallel', css: 'para-idol',       badge: 'IDOL STAR' },
+  { id: 'para_ceremony',   name: 'WHITE CEREMONY（誘導馬の華）', type: 'parallel', css: 'para-ceremony',   badge: 'CEREMONY' },
+  { id: 'para_labyrinth',  name: 'LABYRINTH（迷宮の羅針盤）',    type: 'parallel', css: 'para-labyrinth',  badge: 'LABYRINTH' },
+  { id: 'para_hurdle',     name: 'HURDLE KING（障害の勇者）',    type: 'parallel', css: 'para-hurdle',     badge: 'HURDLE KING' },
+  { id: 'para_thunder',    name: 'THUNDERSTORM（雷鳴の鬼神）',   type: 'parallel', css: 'para-thunder',    badge: 'THUNDER' },
+  { id: 'para_rising',     name: 'RISING STAR（早熟の新星）',    type: 'parallel', css: 'para-rising',     badge: 'RISING STAR' },
+  { id: 'para_phantom',    name: 'PHANTOM GLASS（幻の肖像）',    type: 'parallel', css: 'para-phantom',    badge: 'PHANTOM' }
+];
+
+const TITLES_DB = [
+  { id: 't_first_win',      cat: '戦績', name: '初陣の記憶',           desc: '現役中に初めての勝利を挙げる' },
+  { id: 't_open_wall',      cat: '戦績', name: 'オープンの壁突破',     desc: 'オープンクラスへ昇格する' },
+  { id: 't_graded_win',     cat: '戦績', name: '重賞タイトルホルダー', desc: '重賞競走を制覇する' },
+  { id: 't_g1_win',         cat: '戦績', name: 'ターフの頂点',         desc: 'GⅠ・JpnⅠ競走を制覇する' },
+  { id: 't_undefeated',     cat: '戦績', name: '無敗の完全体',         desc: '1度も負けずに引退を迎える' },
+  { id: 't_fan_upset',      cat: '戦績', name: 'ファンが選んだ格上挑戦', desc: '3勝クラスからファン投票でGⅠへ出走する' },
+  { id: 't_ex_enter',       cat: 'EX・世界', name: '世界への挑戦権',     desc: 'EXステージへ突入する' },
+  { id: 't_ex_win',         cat: 'EX・世界', name: '世界の頂を制す者',   desc: 'EXレースで勝利を収める' },
+  { id: 't_nar_hero',       cat: '地方・交流', name: '地方の英雄',       desc: '地方競馬編で重賞・JpnⅠを制する' },
+  { id: 't_nar_return',     cat: '地方・交流', name: '電撃の中央再転入',   desc: '地方で勝ち星を重ね中央競馬へ返り咲く' },
+  { id: 't_hurdle_king',    cat: '路線・適性', name: '気づけば障害王',   desc: '障害重賞・J・GⅠを制覇する' },
+  { id: 't_labyrinth',      cat: '路線・適性', name: '路線迷子の旅路',   desc: '真の適性が未判明のまま引退する' },
+  { id: 't_late_bloom',     cat: '路線・適性', name: '遅咲きの路線転向', desc: '迷走を経て適性発覚後に重賞以上を制覇' },
+  { id: 't_disc_surf',      cat: '路線・適性', name: '馬場適性の開眼',   desc: '真の馬場適性を発掘する' },
+  { id: 't_disc_dist',      cat: '路線・適性', name: '距離適性の開眼',   desc: '真の距離適性を発掘する' },
+  { id: 't_disc_both',      cat: '路線・適性', name: '完全開花',         desc: '馬場と距離の真の適性を両方発掘する' },
+  { id: 't_goods_debut',    cat: '公式グッズ', name: 'グッズ化デビュー', desc: '初めて育成馬の公式グッズが制作される' },
+  { id: 't_goods_star',     cat: '公式グッズ', name: 'ターフの看板商品', desc: '1頭の現役中にグッズを4種類以上展開する' },
+  { id: 't_goods_soldout',  cat: '公式グッズ', name: '完売御礼のスター', desc: '最高人気帯の公式グッズを制作する' },
+  { id: 't_goods_placebo',  cat: '公式グッズ', name: 'プラシーボ効果？', desc: 'グッズ使用時の能力激増フェイク演出を体験' },
+  { id: 't_goods_oshi',     cat: '公式グッズ', name: '陣営の全力推し活', desc: '1頭の現役中にグッズを3回以上使用する' },
+  { id: 't_goods_memorial', cat: '公式グッズ', name: '栄光のメモリアルグッズ', desc: 'GⅠ馬かつ最高人気帯のグッズを制作する' },
+  { id: 't_goods_master',   cat: '公式グッズ', name: '公式ショップの主', desc: '通算プレイでグッズを累計10個以上制作する' },
+  { id: 't_goods_buzz',     cat: '公式グッズ', name: '奇跡のSNSバズ商品化', desc: '超絶レアイベントによる電撃グッズ化を達成' },
+  { id: 't_visual_star',    cat: '公式グッズ', name: '天性のアイドル顔', desc: '隠し素質「見た目で人気が出る馬」を育成する' },
+  { id: 't_item_use',       cat: '育成・ドラマ', name: '名調教師の采配', desc: '育成アイテムを初めて使用する' },
+  { id: 't_phoenix',        cat: '育成・ドラマ', name: '不死鳥の帰還',   desc: '黄金の蹄鉄で故障危機を乗り越える' },
+  { id: 't_5reel',          cat: '育成・ドラマ', name: '5リール開放',    desc: '5リール高期待度スロットを回転させる' },
+  { id: 't_gelding_hero',   cat: '育成・ドラマ', name: '不屈のセン馬',   desc: '去勢を経て重賞・GⅠ競走を制覇する' },
+  { id: 't_gelding_lead',   cat: 'セカンドキャリア', name: '第二の馬生は誘導馬', desc: 'セン馬として競馬場の誘導馬に転身する' },
+  { id: 't_brood_f',        cat: 'セカンドキャリア', name: '母として次の世代へ', desc: '牝馬が繁殖牝馬として引退する' },
+  { id: 't_lead_horse',     cat: 'セカンドキャリア', name: 'ターフの案内役', desc: '競馬場の誘導馬にスカウトされて引退する' },
+  { id: 't_white',          cat: '希少個体', name: '白銀の貴公子・姫君', desc: '希少な白毛馬を育成する' },
+  { id: 't_all_star',       cat: '極み', name: '希代のカリスマ',         desc: '人気95以上に到達する' }
+];
+
+const NPC_RANKING_BASE = [
+  { name: 'セイウントップ',   prize: 185000, className: 'GⅠ馬', coat: 'bay',      sex: '牡', isNpc: true },
+  { name: 'ギンガノハオウ',   prize: 142000, className: 'GⅠ馬', coat: 'darkbay',  sex: '牡', isNpc: true },
+  { name: 'ハクギンノヒメ',   prize: 118000, className: 'GⅠ馬', coat: 'white',    sex: '牝', isNpc: true },
+  { name: 'アカツキセンコウ', prize: 96000,  className: 'GⅠ馬', coat: 'chestnut', sex: 'セ', isNpc: true },
+  { name: 'スイセイメテオ',   prize: 82000,  className: 'GⅠ馬', coat: 'gray',     sex: '牝', isNpc: true },
+  { name: 'クロガネブレイブ', prize: 68000,  className: 'GⅠ馬', coat: 'black',    sex: '牡', isNpc: true },
+  { name: 'ユメノシャイン',   prize: 54000,  className: 'GⅠ馬', coat: 'bay',      sex: '牝', isNpc: true },
+  { name: 'カゼノストーム',   prize: 41000,  className: '重賞馬', coat: 'chestnut', sex: '牡', isNpc: true },
+  { name: 'ホシゾラソング',   prize: 29000,  className: '重賞馬', coat: 'gray',     sex: '牝', isNpc: true },
+  { name: 'コハクノコドウ',   prize: 18500,  className: 'オープン', coat: 'brown',  sex: 'セ', isNpc: true }
+];
+
+const SYMS = [
+  { id: 'spd',  label: 'スピード', svg: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
+  { id: 'sta',  label: 'スタミナ', svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+  { id: 'gut',  label: '根性',     svg: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
+  { id: 'pop',  label: '人気',     svg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+  { id: 'wake', label: '覚醒',     svg: '<path d="M2 18h20L19 7l-4 5-3-7-3 7-4-5-3 11z"/>' },
+  { id: 'item', label: 'アイテム', svg: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13"/><path d="M3 12h18"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>' },
+  { id: 'warn', label: '波乱',     svg: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+  { id: 'race', label: '大一番',   svg: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>' }
+];
+
+/* ==========================================================================
+   3. ゲーム状態・永続化ストレージ
+   ========================================================================== */
+const SAVE_KEY = 'turf_slot_legends_v7';
+let saveData = {
+  serial: 1,
+  titles: [],
+  frames: [],
+  history: [],
+  stats: { totalGoodsCreated: 0 }
+};
+
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    saveData = { ...saveData, ...parsed, stats: { totalGoodsCreated: 0, ...(parsed.stats || {}) } };
+  }
+} catch (e) {}
+
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+}
+
+let horse = null;
+let currentResultRecord = null;
+let spinning = false;
+let autoMode = false;
+let autoTimer = null;
+let fastMode = false;
+let pocketTab = 'items';
+let cardShowBaseView = false;
+let titleConfig = { name: 'ミライノカケラ', sex: 'random', coat: 'random', marking: 'stripe_thin' };
+
+/* ==========================================================================
+   4. 洗練された競走馬の顔SVG（毛色・全9種の流星白徴・気分表情・EXオーラ）
+   ========================================================================== */
+function renderMarkingSVG(marking, coat) {
+  if (coat === 'white' || marking === 'none') return '';
+  const fill = 'rgba(246, 248, 250, 0.94)';
+  switch (marking) {
+    case 'star':
+      return `<path d="M50 31 L55 37 L50 43 L45 37 Z" fill="${fill}"/>`;
+    case 'crescent':
+      return `<path d="M54 31 A7 7 0 1 0 54 43 A5.2 5.2 0 1 1 54 31 Z" fill="${fill}"/>`;
+    case 'stripe_thin':
+      return `<path d="M50 30 L52.5 38 L51.5 64 L48.5 64 L47.5 38 Z" fill="${fill}"/>`;
+    case 'blaze_wide':
+      return `<path d="M43 29 Q50 26 57 29 L55 66 Q50 69 45 66 Z" fill="${fill}"/>`;
+    case 'curved_stripe':
+      return `<path d="M50 30 Q55 40 48 51 Q46 58 51 66 L48 67 Q43 58 45 50 Q51 40 47 31 Z" fill="${fill}"/>`;
+    case 'snip':
+      return `<ellipse cx="50" cy="69" rx="5.5" ry="4" fill="${fill}"/>`;
+    case 'star_snip':
+      return `<path d="M50 31 L54 36 L50 41 L46 36 Z" fill="${fill}"/><ellipse cx="50" cy="69" rx="5" ry="3.8" fill="${fill}"/>`;
+    case 'bald_face':
+      return `<path d="M35 28 Q50 22 65 28 L63 66 Q50 74 37 66 Z" fill="${fill}"/>`;
+    default:
+      return '';
+  }
+}
+
+function renderHorseFaceSVG(coat, marking, moodIdx = 0, isEx = false) {
+  const c = COAT_COLORS[coat] || COAT_COLORS.bay;
+  const m = MOODS[moodIdx] || MOODS[0];
+
+  let earL = 'rotate(-8 28 24)';
+  let earR = 'rotate(8 72 24)';
+  if (m.id === 'angry' || m.id === 'hyped') { earL = 'rotate(-30 28 24)'; earR = 'rotate(30 72 24)'; }
+  else if (m.id === 'sleepy' || m.id === 'relaxed') { earL = 'rotate(-20 28 26)'; earR = 'rotate(20 72 26)'; }
+
+  let eyesSVG = `
+    <circle cx="35" cy="48" r="4.2" fill="#10151A"/><circle cx="36.3" cy="46.6" r="1.4" fill="#F8FAFC"/>
+    <circle cx="65" cy="48" r="4.2" fill="#10151A"/><circle cx="66.3" cy="46.6" r="1.4" fill="#F8FAFC"/>
+  `;
+  if (m.id === 'sleepy') {
+    eyesSVG = `<path d="M29 49 Q35 53 41 49" stroke="#10151A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+               <path d="M59 49 Q65 53 71 49" stroke="#10151A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  } else if (m.id === 'happy' || m.id === 'relaxed') {
+    eyesSVG = `<path d="M29 49 Q35 43 41 49" stroke="#10151A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+               <path d="M59 49 Q65 43 71 49" stroke="#10151A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  } else if (m.id === 'fire' || m.id === 'zoned' || isEx) {
+    eyesSVG = `<circle cx="35" cy="48" r="4.4" fill="#10151A"/><circle cx="35" cy="48" r="1.9" fill="#E5C88B"/>
+               <circle cx="65" cy="48" r="4.4" fill="#10151A"/><circle cx="65" cy="48" r="1.9" fill="#E5C88B"/>
+               <path d="M28 41 L41 44" stroke="#E5C88B" stroke-width="2.2" stroke-linecap="round"/>
+               <path d="M72 41 L59 44" stroke="#E5C88B" stroke-width="2.2" stroke-linecap="round"/>`;
+  } else if (m.id === 'angry' || m.id === 'hyped') {
+    eyesSVG = `<circle cx="35" cy="48" r="3.8" fill="#10151A"/><circle cx="35" cy="48" r="1.5" fill="#C95B5B"/>
+               <circle cx="65" cy="48" r="3.8" fill="#10151A"/><circle cx="65" cy="48" r="1.5" fill="#C95B5B"/>
+               <path d="M28 41 L42 45" stroke="#10151A" stroke-width="2.6" stroke-linecap="round"/>
+               <path d="M72 41 L58 45" stroke="#10151A" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else if (m.id === 'nervous') {
+    eyesSVG = `<circle cx="35" cy="48" r="4.8" fill="#F8FAFC" stroke="#10151A" stroke-width="1.6"/><circle cx="35" cy="48" r="1.8" fill="#10151A"/>
+               <circle cx="65" cy="48" r="4.8" fill="#F8FAFC" stroke="#10151A" stroke-width="1.6"/><circle cx="65" cy="48" r="1.8" fill="#10151A"/>`;
+  } else if (m.id === 'hungry') {
+    eyesSVG = `<circle cx="35" cy="48" r="4.5" fill="#10151A"/><circle cx="36.5" cy="46.2" r="1.8" fill="#F8FAFC"/><circle cx="33.5" cy="49.5" r="0.9" fill="#F8FAFC"/>
+               <circle cx="65" cy="48" r="4.5" fill="#10151A"/><circle cx="66.5" cy="46.2" r="1.8" fill="#F8FAFC"/><circle cx="63.5" cy="49.5" r="0.9" fill="#F8FAFC"/>`;
+  }
+
+  let accentSVG = '';
+  if (isEx) {
+    accentSVG = `<circle cx="50" cy="50" r="45" fill="none" stroke="#E5C88B" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.65"/>`;
+  } else if (m.id === 'zoned' || m.id === 'fire') {
+    accentSVG = `<path d="M16 26 L22 20 M84 26 L78 20" stroke="#D4B475" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
+  } else if (m.id === 'nervous') {
+    accentSVG = `<path d="M78 36 Q81 42 78 45 Q75 42 78 36 Z" fill="#6FAAD4" opacity="0.85"/>`;
+  } else if (m.id === 'angry') {
+    accentSVG = `<path d="M75 24 L80 29 M80 24 L75 29" stroke="#C95B5B" stroke-width="2" stroke-linecap="round"/>`;
+  }
+
+  return `
+  <svg viewBox="0 0 100 100" class="w-full h-full">
+    ${accentSVG}
+    <polygon points="24,32 28,9 39,28" fill="${c.body}" stroke="#0D1210" stroke-width="1.8" stroke-linejoin="round" transform="${earL}"/>
+    <polygon points="27,28 29,15 35,26" fill="${c.shade}" transform="${earL}"/>
+    <polygon points="76,32 72,9 61,28" fill="${c.body}" stroke="#0D1210" stroke-width="1.8" stroke-linejoin="round" transform="${earR}"/>
+    <polygon points="73,28 71,15 65,26" fill="${c.shade}" transform="${earR}"/>
+    <path d="M25 32 Q50 18 75 32 L79 58 Q74 84 50 87 Q26 84 21 58 Z" fill="${c.body}" stroke="#0D1210" stroke-width="2"/>
+    <path d="M25 32 Q21 58 31 76 Q25 60 28 36 Z" fill="${c.shade}" opacity="0.5"/>
+    <path d="M75 32 Q79 58 69 76 Q75 60 72 36 Z" fill="${c.shade}" opacity="0.5"/>
+    <path d="M36 20 Q50 12 64 20 Q57 32 50 28 Q43 32 36 20 Z" fill="${c.mane}"/>
+    <ellipse cx="50" cy="73" rx="18" ry="12.5" fill="${c.muzzle}" stroke="#0D1210" stroke-width="1.4"/>
+    ${renderMarkingSVG(marking, coat)}
+    <circle cx="42" cy="72" r="2.6" fill="#141A1E"/>
+    <circle cx="58" cy="72" r="2.6" fill="#141A1E"/>
+    <path d="M44 80 Q50 83 56 80" stroke="#141A1E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    ${eyesSVG}
+  </svg>`;
+}
+
+/* ==========================================================================
+   5. タイトル画面・新馬設定ロジック
+   ========================================================================== */
+function toKatakanaOnly(str) {
+  const converted = str.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+  return converted.replace(/[^ァ-ヶー]/g, '').slice(0, 9);
+}
+
+function setTitleNameHelp(msg, isError) {
+  const el = document.getElementById('title-name-help');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = isError ? 'text-[9px] text-[#C95B5B] font-bold mt-1' : 'text-[9px] text-muted mt-1';
+}
+
+function sanitizeTitleName(input, strict = false) {
+  const raw = input.value;
+  const clean = toKatakanaOnly(raw);
+  if (strict) input.value = clean;
+  titleConfig.name = clean;
+  if (raw.length > 0 && /[^ァ-ヶぁ-ゖー]/.test(raw)) {
+    setTitleNameHelp('全角カタカナ以外は使用できません', true);
+  } else if (strict && clean.length < 2) {
+    setTitleNameHelp('馬名は全角カタカナ2〜9文字で入力してください', true);
+  } else {
+    setTitleNameHelp('ひらがなは自動でカタカナに変換されます', false);
+  }
+}
+
+function randomizeTitleName() {
+  const p = NAME_PREFIX[Math.floor(Math.random() * NAME_PREFIX.length)];
+  const s = NAME_SUFFIX[Math.floor(Math.random() * NAME_SUFFIX.length)];
+  titleConfig.name = (p + s).slice(0, 9);
+  document.getElementById('input-horse-name').value = titleConfig.name;
+  setTitleNameHelp('ひらがなは自動でカタカナに変換されます', false);
+}
+
+function selectTitleSex(sex) {
+  titleConfig.sex = sex;
+  const map = { random: 'btn-sex-r', '牡': 'btn-sex-m', '牝': 'btn-sex-f' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    el.className = sex === k
+      ? 'py-2 rounded-lg text-xs font-bold bg-[#D4B475] text-[#0B1410] transition active:scale-95'
+      : 'py-2 rounded-lg text-xs font-bold elevated text-muted transition active:scale-95';
+  });
+}
+
+function selectTitleCoat(coat) {
+  titleConfig.coat = coat;
+  if (coat === 'white') titleConfig.marking = 'none';
+  updateTitlePreview();
+}
+
+function rerollTitleMarking() {
+  const previewCoat = titleConfig.coat === 'random' ? 'bay' : titleConfig.coat;
+  titleConfig.marking = rollFacialMarking(previewCoat);
+  updateTitlePreview();
+}
+
+function rollRandomTitleProfile() {
+  randomizeTitleName();
+  selectTitleSex('random');
+  selectTitleCoat('random');
+  document.getElementById('select-coat').value = 'random';
+  titleConfig.marking = rollFacialMarking('bay');
+  updateTitlePreview();
+  SoundFX.good();
+}
+
+function updateTitlePreview() {
+  const box = document.getElementById('title-preview-face');
+  const previewCoat = titleConfig.coat === 'random' ? 'bay' : titleConfig.coat;
+  const previewMarking = previewCoat === 'white' ? 'none' : titleConfig.marking;
+  box.innerHTML = renderHorseFaceSVG(previewCoat, previewMarking, 0, false);
+  document.getElementById('title-marking-label').textContent = getMarkingName(previewMarking);
+}
+
+function refreshTitleStats() {
+  document.getElementById('title-stat-hist').textContent = `${saveData.history.length}頭`;
+  document.getElementById('title-stat-frames').textContent = `${saveData.frames.length} / ${CARD_FRAMES.length}`;
+  document.getElementById('title-stat-titles').textContent = `${saveData.titles.length} / ${TITLES_DB.length}`;
+}
+
+function openCollectionFromTitle(tab) {
+  document.getElementById('screen-title').classList.add('hidden');
+  switchTab(tab);
+}
+
+function returnToTitleScreen() {
+  stopAuto();
+  document.getElementById('modal-retire').classList.add('hidden');
+  applyLeagueTheme('jra');
+  randomizeTitleName();
+  selectTitleSex('random');
+  selectTitleCoat('random');
+  document.getElementById('select-coat').value = 'random';
+  titleConfig.marking = rollFacialMarking('bay');
+  updateTitlePreview();
+  refreshTitleStats();
+  document.getElementById('screen-title').classList.remove('hidden');
+}
+
+function startFromTitle() {
+  const inp = document.getElementById('input-horse-name');
+  const cleaned = toKatakanaOnly(inp.value.trim());
+  inp.value = cleaned;
+  if (cleaned.length < 2 || cleaned.length > 9) {
+    setTitleNameHelp('馬名は全角カタカナ2〜9文字で入力してください', true);
+    SoundFX.bad();
+    return;
+  }
+  const resolvedSex = titleConfig.sex === 'random' ? (Math.random() < 0.5 ? '牡' : '牝') : titleConfig.sex;
+  const resolvedCoat = titleConfig.coat === 'random' ? rollRealisticCoat() : titleConfig.coat;
+  const visualStar = Math.random() < 0.06;
+  const resolvedMarking = resolvedCoat === 'white'
+    ? 'none'
+    : (titleConfig.coat === 'random' ? rollFacialMarking(resolvedCoat, visualStar) : titleConfig.marking);
+
+  document.getElementById('screen-title').classList.add('hidden');
+  switchTab('play');
+
+  const tier = Math.random() < 0.14 ? 4 : Math.random() < 0.42 ? 3 : Math.random() < 0.78 ? 2 : 1;
+  const surfs = ['芝', '芝', '芝', 'ダート', 'ダート', '障害'];
+  const dists = ['短距離', 'マイル', '中距離', '長距離'];
+  const trueSurface = surfs[Math.floor(Math.random() * surfs.length)];
+  const trueDist = dists[Math.floor(Math.random() * dists.length)];
+  const temperIdx = Math.random() < 0.28 ? 0 : Math.random() < 0.65 ? 1 : Math.random() < 0.88 ? 2 : 3;
+  const trueLuck = 15 + Math.floor(Math.random() * 86);
+
+  const starterPool = ITEMS_DB.filter(x => x.rarity === 'N' || x.rarity === 'R');
+  const starter = { ...starterPool[Math.floor(Math.random() * starterPool.length)], uid: 'it_' + Date.now() };
+
+  horse = {
+    id: 'h_' + Date.now(), name: cleaned, sex: resolvedSex, coat: resolvedCoat, marking: resolvedMarking,
+    isGelding: false, geldingRecovery: false,
+    tier, initialTier: tier,
+    phase: 0, inEx: false, exStage: 0, exQualified: false,
+    league: 'jra', narWins: 0, narBranchDone: false,
+    debuted: false, maidenDebut: false,
+    classId: 0,
+    spd: 14 + tier * 3 + Math.floor(Math.random() * 5),
+    sta: 14 + tier * 3 + Math.floor(Math.random() * 5),
+    gut: 14 + tier * 3 + Math.floor(Math.random() * 5),
+    pop: 10 + (resolvedCoat === 'white' ? 14 : 0) + (visualStar ? 14 : 0) + Math.floor(Math.random() * 8),
+    fat: 0,
+    mood: Math.floor(Math.random() * MOODS.length),
+    trueSurface, trueDist, temperIdx, trueLuck, visualStar,
+    knownSurface: '芝', knownDist: '中距離',
+    discoveredSurface: false, discoveredDist: false,
+    lostCount: 0,
+    prize: 0, breed: 300 + tier * 150,
+    races: 0, wins: 0, seconds: 0, thirds: 0, others: 0,
+    g1Wins: 0, g1Top3: 0, gradedWins: 0, age2GradedWin: false,
+    winLog: [], raceHistory: [],
+    items: [starter],
+    goods: [],
+    goodsMadeKeys: [],
+    goodsUsedCount: 0,
+    buffs: { note2x: false, whip: false, key5: false, exInvite: false, routeTurns: 0, agentTurns: 0, goodsPopTurns: 0 },
+    hadInjuryAlert: false, reviveCount: 0,
+    retired: false, newTitlesThisRun: []
+  };
+
+  if (horse.coat === 'white') unlockTitle('t_white');
+  if (horse.visualStar) unlockTitle('t_visual_star');
+
+  applyLeagueTheme('jra');
+  setEventDisplay(
+    '育成開始',
+    `${horse.name}（${horse.sex}・${COAT_NAMES[horse.coat]}・${getMarkingName(horse.marking)}）`,
+    '当夏〜1冬で基礎を固め、2歳夏以降のデビューを目指しましょう。',
+    `初期アイテム: ${starter.name}`,
+    '3/5'
+  );
+  SoundFX.good();
+  updateHUD();
+}
+
+/* ==========================================================================
+   6. 成長計算・グッズ判定・称号・スリム1行トースト
+   ========================================================================== */
+function applyDiminishingStatGain(currentVal, rawGain) {
+  if (rawGain <= 0) return Math.max(5, Math.round(currentVal + rawGain));
+  let scale = 1.0;
+  if (currentVal >= 88) scale = 0.25;
+  else if (currentVal >= 78) scale = 0.42;
+  else if (currentVal >= 68) scale = 0.60;
+  else if (currentVal >= 52) scale = 0.78;
+  return Math.min(100, currentVal + Math.max(1, Math.round(rawGain * scale)));
+}
+
+function getGrowthFlavorText() {
+  if (!horse) return '';
+  const avg = (horse.spd + horse.sta + horse.gut) / 3;
+  const pool = avg >= 82
+    ? ['極みに迫る充実ぶりを見せている。', '底が見えない伸びしろを感じさせる。']
+    : avg >= 62
+      ? ['ギアがもう一段上がった手応え。', '競走馬として完全に本格化してきた。']
+      : avg >= 40
+        ? ['馬体に芯が通ってきた。', 'じわりと力強さを増している。']
+        : ['一歩ずつ着実に基礎を固めている。', '若駒らしい瑞々しい伸びを見せている。'];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function addPopularity(rawDelta) {
+  if (!horse) return 0;
+  let mult = 1.0;
+  if (horse.visualStar) mult += 0.85;
+  if (horse.buffs.goodsPopTurns > 0) mult += 0.50;
+  const gain = rawDelta > 0 ? Math.max(1, Math.round(rawDelta * mult)) : rawDelta;
+  horse.pop = Math.max(5, Math.min(100, horse.pop + gain));
+  return gain;
+}
+
+function unlockTitle(id) {
+  const t = TITLES_DB.find(x => x.id === id);
+  if (!t) return;
+  if (horse && !horse.newTitlesThisRun.includes(t.name) && !saveData.titles.includes(id)) {
+    horse.newTitlesThisRun.push(t.name);
+  }
+  if (!saveData.titles.includes(id)) {
+    saveData.titles.push(id);
+    persistSave();
+    showToast(`称号獲得：${t.name}`);
+  }
+}
+
+function unlockFrame(id) {
+  if (!saveData.frames.includes(id)) {
+    saveData.frames.push(id);
+    persistSave();
+  }
+}
+
+function checkGoodsGeneration() {
+  if (!horse) return;
+  const isEligible = horse.g1Wins >= 1 || horse.pop >= 88;
+  if (!isEligible) return;
+  for (const gt of GOODS_TEMPLATES) {
+    if (horse.pop >= gt.threshold && !horse.goodsMadeKeys.includes(gt.key)) {
+      const prob = horse.g1Wins >= 1 ? 0.25 : 0.15;
+      if (Math.random() < prob) {
+        grantOfficialGood(gt, false);
+        break;
+      }
+    }
+  }
+}
+
+function grantOfficialGood(gt, isBuzz = false) {
+  horse.goodsMadeKeys.push(gt.key);
+  saveData.stats.totalGoodsCreated++;
+  horse.buffs.goodsPopTurns = Math.max(horse.buffs.goodsPopTurns, 3);
+  horse.goods.push({
+    id: 'goods_' + gt.key,
+    name: `「${horse.name}」${gt.suffix}`,
+    shortName: gt.suffix,
+    rarity: 'GOODS',
+    cat: 'goods',
+    tier: gt.tier
+  });
+  unlockTitle('t_goods_debut');
+  if (isBuzz) unlockTitle('t_goods_buzz');
+  if (horse.goodsMadeKeys.length >= 4) unlockTitle('t_goods_star');
+  if (gt.tier === 'top') {
+    unlockTitle('t_goods_soldout');
+    if (horse.classId >= 7) unlockTitle('t_goods_memorial');
+  }
+  if (saveData.stats.totalGoodsCreated >= 10) unlockTitle('t_goods_master');
+  persistSave();
+  showToast(isBuzz ? `超絶レア：SNSバズで「${gt.suffix}」制作決定` : `公式グッズ制作：「${gt.suffix}」`);
+}
+
+let toastQueue = [];
+let toastActive = false;
+
+function showToast(msg) {
+  if (toastQueue[toastQueue.length - 1] === msg) return;
+  toastQueue.push(msg);
+  if (!toastActive) processNextToast();
+}
+
+function processNextToast() {
+  if (toastQueue.length === 0) { toastActive = false; return; }
+  toastActive = true;
+  const msg = toastQueue.shift();
+  const cont = document.getElementById('toast-container');
+  cont.innerHTML = '';
+
+  const el = document.createElement('div');
+  el.className = 'w-full bg-[#172B22]/95 text-[#F4F5F0] px-3 py-1.5 rounded-lg border border-[#D4B475]/50 shadow-lg flex items-center gap-2 transition-all duration-200';
+  el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#D4B475] shrink-0"></span><div class="text-[10px] font-bold truncate flex-1">${msg}</div>`;
+  cont.appendChild(el);
+
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-4px)';
+    setTimeout(() => { el.remove(); processNextToast(); }, 150);
+  }, fastMode ? 650 : 1050);
+}
+
+/* ==========================================================================
+   7. HUD更新・テーマ切替（JRA / NAR / EX）・アイテム＆グッズポケット
+   ========================================================================== */
+function applyLeagueTheme(mode) {
+  const shell = document.getElementById('app-shell');
+  const badge = document.getElementById('header-league-badge');
+  shell.classList.remove('theme-jra', 'theme-nar', 'theme-ex');
+  if (mode === 'ex') {
+    shell.classList.add('theme-ex');
+    badge.textContent = 'EX 5-REEL';
+    badge.className = 'px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#E5C88B]/20 text-[#E5C88B] border border-[#E5C88B]/50 shrink-0';
+  } else if (mode === 'nar') {
+    shell.classList.add('theme-nar');
+    badge.textContent = '地方ナイター';
+    badge.className = 'px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#D99B38]/20 text-[#D99B38] border border-[#D99B38]/40 shrink-0';
+  } else {
+    shell.classList.add('theme-jra');
+    badge.className = 'hidden';
+  }
+}
+
+function getCurrentPhaseObj() {
+  if (!horse) return PHASES[0];
+  if (horse.inEx) return { id: 'ex' + horse.exStage, short: 'EX' + horse.exStage, age: 6 + horse.exStage, season: '秋', type: 'ex' };
+  return PHASES[Math.min(horse.phase, PHASES.length - 1)];
+}
+
+function setEventDisplay(tag, title, desc, reward, expect) {
+  document.getElementById('ev-tag').textContent = tag;
+  document.getElementById('ev-title').textContent = title;
+  document.getElementById('ev-desc').textContent = desc;
+  document.getElementById('ev-reward').textContent = reward || '';
+  document.getElementById('ev-expect').textContent = `期待度 ${expect || '3/5'}`;
+}
+
+function updateHUD() {
+  if (!horse) return;
+  const p = getCurrentPhaseObj();
+  document.getElementById('hud-face-box').innerHTML = renderHorseFaceSVG(horse.coat, horse.marking, horse.mood, horse.inEx);
+  document.getElementById('hud-phase-badge').textContent = p.short;
+  document.getElementById('hud-name').textContent = horse.name;
+  document.getElementById('hud-class-badge').textContent = CLASSES[horse.classId];
+  document.getElementById('hud-sex-coat').textContent = `${horse.sex}・${COAT_NAMES[horse.coat]}`;
+
+  const sTxt = horse.discoveredSurface ? horse.trueSurface : '？';
+  const dTxt = horse.discoveredDist ? horse.trueDist : '？';
+  document.getElementById('hud-apt-known').textContent = `適性 ${sTxt}/${dTxt}`;
+
+  document.getElementById('hud-prize').textContent = `${horse.prize.toLocaleString()}万`;
+  document.getElementById('hud-breed').textContent = horse.isGelding ? '繁殖不可' : `${horse.breed.toLocaleString()}pt`;
+  document.getElementById('hud-record').textContent = `${horse.races}戦${horse.wins}勝`;
+
+  const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+  const getStatRank = v => v >= 94 ? '伝説域' : v >= 82 ? 'GⅠ級' : v >= 68 ? '重賞級' : v >= 52 ? '本格化' : v >= 34 ? '素質開花' : '未完成';
+  const getPopRank = v => v >= 90 ? '国民的' : v >= 78 ? '超人気' : v >= 60 ? '注目株' : v >= 38 ? 'ファン増' : '無名';
+
+  const sSpd = clamp(horse.spd), sSta = clamp(horse.sta), sGut = clamp(horse.gut), sPop = clamp(horse.pop), sFat = clamp(horse.fat);
+  document.getElementById('stat-spd').textContent = sSpd;
+  document.getElementById('tier-spd').textContent = getStatRank(sSpd);
+  document.getElementById('bar-spd').style.width = `${sSpd}%`;
+
+  document.getElementById('stat-sta').textContent = sSta;
+  document.getElementById('tier-sta').textContent = getStatRank(sSta);
+  document.getElementById('bar-sta').style.width = `${sSta}%`;
+
+  document.getElementById('stat-gut').textContent = sGut;
+  document.getElementById('tier-gut').textContent = getStatRank(sGut);
+  document.getElementById('bar-gut').style.width = `${sGut}%`;
+
+  document.getElementById('stat-pop').textContent = sPop;
+  document.getElementById('tier-pop').textContent = getPopRank(sPop);
+  document.getElementById('bar-pop').style.width = `${sPop}%`;
+
+  document.getElementById('stat-fat').textContent = `${sFat}%`;
+  document.getElementById('bar-fat').style.width = `${sFat}%`;
+
+  const buffs = [];
+  if (horse.buffs.note2x) buffs.push('2倍');
+  if (horse.buffs.whip) buffs.push('勝負');
+  if (horse.buffs.key5) buffs.push('5連');
+  if (horse.buffs.exInvite) buffs.push('EX招待');
+  if (horse.buffs.goodsPopTurns > 0) buffs.push('話題');
+  if (horse.items.some(i => i.id === 'horseshoe')) buffs.push('蹄鉄');
+  document.getElementById('hud-buff-tags').textContent = buffs.length ? buffs.join('・') : (sFat >= 70 ? '要注意' : '良好');
+
+  const exEl = document.getElementById('ev-ex-progress');
+  if (horse.inEx) {
+    exEl.textContent = `EX STAGE ${horse.exStage}/5 挑戦中`;
+  } else if (horse.g1Wins >= 1 || (horse.prize >= 35000 && horse.g1Top3 >= 2) || horse.prize >= 40000 || horse.buffs.exInvite) {
+    exEl.textContent = 'EX条件達成（6秋終了後に突入）';
+  } else {
+    exEl.textContent = 'EX条件: GⅠ制覇 または 賞金35,000万＋GⅠ好走';
+  }
+
+  const hintEl = document.getElementById('slot-phase-hint');
+  if (horse.inEx) hintEl.textContent = 'EX国際最高峰ステージ';
+  else if (p.type === 'grow') hintEl.textContent = '牧場育成期';
+  else if (p.type === 'prep') hintEl.textContent = '入厩・ゲート試験期';
+  else if (!horse.debuted && p.age === 2) hintEl.textContent = '新馬戦デビュー解禁';
+  else if (!horse.debuted && p.id === '3w') hintEl.textContent = '新馬戦ラストチャンス';
+  else if (!horse.debuted) hintEl.textContent = '未勝利戦デビュー圏';
+  else hintEl.textContent = horse.league === 'nar' ? '地方ナイター戦線' : '中央JRA・交流戦線';
+
+  renderItemPocket();
+}
+
+function switchPocketTab(tab) {
+  pocketTab = tab;
+  const bi = document.getElementById('tab-pocket-items');
+  const bg = document.getElementById('tab-pocket-goods');
+  if (tab === 'items') {
+    bi.className = 'px-2.5 py-0.5 rounded-md bg-[#D4B475] text-[#0B1410] text-[10px] font-bold';
+    bg.className = 'px-2.5 py-0.5 rounded-md elevated text-muted text-[10px] font-bold';
+  } else {
+    bg.className = 'px-2.5 py-0.5 rounded-md bg-[#D4B475] text-[#0B1410] text-[10px] font-bold';
+    bi.className = 'px-2.5 py-0.5 rounded-md elevated text-muted text-[10px] font-bold';
+  }
+  renderItemPocket();
+}
+
+function renderItemPocket() {
+  if (!horse) return;
+  document.getElementById('item-count').textContent = horse.items.length;
+  document.getElementById('goods-count').textContent = horse.goods.length;
+  const box = document.getElementById('item-pocket-list');
+
+  if (pocketTab === 'items') {
+    if (horse.items.length === 0) {
+      box.innerHTML = `<span class="text-[10px] text-muted px-1">アイテム未所持</span>`;
+      return;
+    }
+    box.innerHTML = horse.items.map((it, idx) => {
+      const rColor = it.rarity === 'SSR' ? 'border-[#D4B475] text-gold'
+        : it.rarity === 'SR' ? 'border-[#3FA876]/60 text-[#F4F5F0]'
+        : 'border-white/15 text-[#D5DDD8]';
+      return `<button onclick="usePocketItem('items', ${idx})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#080F0C] border ${rColor} flex items-center gap-1.5 text-[10px] font-bold active:scale-95">
+        <span class="text-[8px] opacity-75 tabular">${it.rarity}</span><span>${it.name}</span>
+      </button>`;
+    }).join('');
+  } else {
+    if (horse.goods.length === 0) {
+      box.innerHTML = `<span class="text-[10px] text-muted px-1">GⅠ制覇・超人気到達・超絶レアイベントで制作</span>`;
+      return;
+    }
+    box.innerHTML = horse.goods.map((g, idx) => `
+      <button onclick="usePocketItem('goods', ${idx})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#080F0C] border border-[#D4B475]/60 text-gold text-[10px] font-bold active:scale-95">
+        ${g.shortName}
+      </button>
+    `).join('');
+  }
+}
+
+function rollRandomItem() {
+  const r = Math.random();
+  const rarity = r < 0.08 ? 'SSR' : r < 0.28 ? 'SR' : r < 0.66 ? 'R' : 'N';
+  const pool = ITEMS_DB.filter(x => x.rarity === rarity);
+  return { ...pool[Math.floor(Math.random() * pool.length)], uid: 'it_' + Date.now() + '_' + Math.random() };
+}
+
+function addItemToHorse(item) {
+  if (!horse) return;
+  if (horse.items.length >= 5) horse.items.shift();
+  horse.items.push(item);
+  showToast(`アイテム入手：${item.name} (${item.rarity})`);
+  updateHUD();
+}
+
+function usePocketItem(cat, idx, onDone = null) {
+  if (!horse || spinning) return;
+  const list = cat === 'goods' ? horse.goods : horse.items;
+  const it = list[idx];
+  if (!it) return;
+
+  if (it.id === 'horseshoe') {
+    showToast('黄金の蹄鉄は所持しているだけで故障引退を自動回避します');
+    if (onDone) onDone();
+    return;
+  }
+
+  if (it.cat === 'goods') {
+    horse.goodsUsedCount++;
+    horse.buffs.goodsPopTurns = Math.max(horse.buffs.goodsPopTurns, 3);
+    unlockTitle('t_goods_placebo');
+    if (horse.goodsUsedCount >= 3) unlockTitle('t_goods_oshi');
+    SoundFX.goodsJingle();
+
+    const grid = document.getElementById('stat-bars-grid');
+    grid.classList.add('fake-boost-soft');
+    document.getElementById('stat-spd').textContent = '+99!?';
+    document.getElementById('stat-gut').textContent = 'MAX!!';
+    document.getElementById('stat-fat').textContent = '0%!?';
+    document.getElementById('bar-spd').style.width = '100%';
+    document.getElementById('bar-gut').style.width = '100%';
+    document.getElementById('bar-fat').style.width = '0%';
+
+    const ov = document.getElementById('overlay-goods');
+    document.getElementById('goods-ov-title').textContent = it.name;
+    document.getElementById('goods-ov-face').innerHTML = renderHorseFaceSVG(horse.coat, horse.marking, 3, horse.inEx);
+    document.getElementById('goods-ov-fake').textContent = 'スピード +99!? / 勝負根性 MAX!!';
+    document.getElementById('goods-ov-punchline').textContent = '調教師・騎手・愛馬みんな大喜びしている';
+    ov.classList.remove('hidden');
+
+    setTimeout(() => {
+      grid.classList.remove('fake-boost-soft');
+      updateHUD();
+      document.getElementById('goods-ov-fake').textContent = '……という気がした！（元の数値に戻った）';
+      document.getElementById('goods-ov-punchline').textContent = '※実際の能力変化なし／話題性で3フェーズ間人気上昇率UP';
+      setTimeout(() => {
+        ov.classList.add('hidden');
+        if (onDone) onDone();
+      }, fastMode ? 650 : 1050);
+    }, fastMode ? 750 : 1150);
+    return;
+  }
+
+  list.splice(idx, 1);
+  unlockTitle('t_item_use');
+  SoundFX.good();
+  let msg = `${it.name}を使用`;
+  switch (it.id) {
+    case 'carrot':  horse.mood = [0, 3, 5][Math.floor(Math.random() * 3)]; addPopularity(3); msg = 'ニンジンで機嫌が上向いた'; break;
+    case 'sugar':   horse.mood = Math.floor(Math.random() * MOODS.length); msg = '黒糖おやつで気分が一新された'; break;
+    case 'hood':    horse.mood = Math.random() < 0.65 ? 0 : 4; msg = 'メンコを装着し落ち着いた表情へ'; break;
+    case 'blinker': horse.mood = Math.random() < 0.65 ? 1 : 0; msg = 'ブリンカーで闘志に火がついた'; break;
+    case 'shadow':  horse.mood = 0; horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = 'シャドーロールで集中＆スピード強化'; break;
+    case 'ice':     horse.fat = Math.max(0, horse.fat - 18); msg = '冷却アイシングで脚部疲労 -18%'; break;
+    case 'massage': horse.fat = Math.max(0, horse.fat - 32); horse.mood = 4; msg = '特製マッサージで疲労 -32%'; break;
+    case 'onsen':   horse.fat = Math.max(0, horse.fat - 55); horse.mood = 0; msg = '温泉療養で脚部疲労 -55%'; break;
+    case 'hill':    horse.spd = applyDiminishingStatGain(horse.spd, 6); horse.sta = applyDiminishingStatGain(horse.sta, 6); horse.fat = Math.min(100, horse.fat + 8); msg = '坂路ハードメニューで脚力強化'; break;
+    case 'photo':   addPopularity(11); msg = 'フォトブックが好評で人気上昇'; break;
+    case 'feed':    horse.spd = applyDiminishingStatGain(horse.spd, 5); horse.sta = applyDiminishingStatGain(horse.sta, 5); horse.gut = applyDiminishingStatGain(horse.gut, 5); msg = '伝説の飼い葉で基礎能力が底上げされた'; break;
+    case 'note':    horse.buffs.note2x = true; msg = '次フェーズのステータス上昇が2倍'; break;
+    case 'temper':  horse.temperIdx = Math.max(0, horse.temperIdx - 1); msg = '気性が穏やかに矯正された'; break;
+    case 'memo':    horse.buffs.routeTurns += 3; msg = '3フェーズ間、適性ローテへ誘導'; break;
+    case 'binoc':
+      if (!horse.discoveredSurface) { horse.discoveredSurface = true; horse.knownSurface = horse.trueSurface; unlockTitle('t_disc_surf'); msg = `真の馬場適性【${horse.trueSurface}】を発掘`; }
+      else if (!horse.discoveredDist) { horse.discoveredDist = true; horse.knownDist = horse.trueDist; unlockTitle('t_disc_dist'); msg = `真の距離適性【${horse.trueDist}】を発掘`; }
+      else { horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = '適性は判明済み。代わりにスピード強化'; }
+      if (horse.discoveredSurface && horse.discoveredDist) unlockTitle('t_disc_both');
+      break;
+    case 'clover':  horse.trueLuck = Math.min(100, horse.trueLuck + 18); msg = '運気が高まり好展開を引き寄せやすくなった'; break;
+    case 'agent':   horse.buffs.agentTurns += 3; msg = '名エージェントが最適路線をセッティング'; break;
+    case 'whip':    horse.buffs.whip = true; msg = '次走の勝率を大幅ブースト'; break;
+    case 'press':   if (!horse.isGelding) { horse.breed += 1800; msg = '血統プレスリリースで繁殖価値 +1,800pt'; } else { addPopularity(6); msg = 'セン馬のため繁殖価値は上がらないが話題になった'; } break;
+    case 'key5':    horse.buffs.key5 = true; msg = '次フェーズは強制5リール'; break;
+    case 'invite':  horse.buffs.exInvite = true; msg = '海外遠征の招待状を確保：EX突入権＆継続率UP'; break;
+  }
+  showToast(msg);
+  checkGoodsGeneration();
+  updateHUD();
+  if (onDone) onDone();
+}
+
+function tryAutoOptimalItem() {
+  if (!horse || horse.items.length === 0) return false;
+  const p = getCurrentPhaseObj();
+  const moodId = MOODS[horse.mood].id;
+
+  if (horse.fat >= 66) {
+    const idx = horse.items.findIndex(x => ['onsen', 'massage', 'ice'].includes(x.id));
+    if (idx !== -1) { usePocketItem('items', idx); return true; }
+  }
+  if (['angry', 'nervous', 'hyped'].includes(moodId)) {
+    const idx = horse.items.findIndex(x => ['hood', 'shadow', 'carrot', 'sugar'].includes(x.id));
+    if (idx !== -1) { usePocketItem('items', idx); return true; }
+  }
+  if (moodId === 'sleepy') {
+    const idx = horse.items.findIndex(x => ['blinker', 'carrot', 'sugar'].includes(x.id));
+    if (idx !== -1) { usePocketItem('items', idx); return true; }
+  }
+  if (!horse.discoveredSurface || !horse.discoveredDist) {
+    const idx = horse.items.findIndex(x => x.id === 'binoc');
+    if (idx !== -1) { usePocketItem('items', idx); return true; }
+  }
+  if ((p.type === 'race' || p.type === 'prep') && horse.buffs.routeTurns === 0 && horse.buffs.agentTurns === 0) {
+    const idx = horse.items.findIndex(x => ['agent', 'memo'].includes(x.id));
+    if (idx !== -1) { usePocketItem('items', idx); return true; }
+  }
+  const immediateIdx = horse.items.findIndex(x => ['feed', 'photo', 'press', 'clover', 'temper', 'note', 'invite'].includes(x.id));
+  if (immediateIdx !== -1) { usePocketItem('items', immediateIdx); return true; }
+  if (horse.fat <= 45) {
+    const hillIdx = horse.items.findIndex(x => x.id === 'hill');
+    if (hillIdx !== -1) { usePocketItem('items', hillIdx); return true; }
+  }
+  if (horse.classId >= 5 || horse.inEx) {
+    const bigIdx = horse.items.findIndex(x => (x.id === 'whip' && !horse.buffs.whip) || (x.id === 'key5' && !horse.buffs.key5));
+    if (bigIdx !== -1) { usePocketItem('items', bigIdx); return true; }
+  }
+  return false;
+}
+
+/* ==========================================================================
+   8. レース選定・目に優しいスロット（3リール＆5リールEX）
+   ========================================================================== */
+function pickTargetRace(p) {
+  if (!horse.debuted) {
+    if (p.id === '2s' || p.id === '2a' || p.id === '3w') {
+      return { name: '新馬戦', league: 'jra', grade: 1, surf: horse.discoveredSurface ? horse.trueSurface : (Math.random() < 0.7 ? '芝' : 'ダート'), dist: '中距離' };
+    }
+    horse.maidenDebut = true;
+    return { name: '未勝利戦', league: 'jra', grade: 1, surf: horse.discoveredSurface ? horse.trueSurface : '芝', dist: '中距離' };
+  }
+
+  if (horse.league === 'nar') {
+    const narPool = RACES_DB.filter(r =>
+      (r.league === 'nar' || r.league === 'both') &&
+      r.seasons.includes(p.season) &&
+      p.age >= r.minAge && p.age <= r.maxAge &&
+      (r.sex === 'all' || r.sex === horse.sex) &&
+      horse.classId >= r.minClass
+    );
+    if (narPool.length > 0) return narPool[Math.floor(Math.random() * narPool.length)];
+    return { name: '地方C1ナイター特別', league: 'nar', grade: 2, surf: 'ダート', dist: 'マイル' };
+  }
+
+  const fanRace = RACES_DB.find(r => r.fanVote && r.seasons.includes(p.season) && p.age >= r.minAge);
+  if (fanRace) {
+    const canEnterNormal = horse.classId >= 5;
+    const canUpset3Win = horse.classId === 4 && horse.pop >= 70 && (horse.sta >= 62 || horse.trueDist === '長距離');
+    if (canEnterNormal || canUpset3Win) {
+      const voteChance = Math.min(0.88, (horse.pop - 35) / 70);
+      if (Math.random() < voteChance) {
+        const clashSurf = horse.discoveredSurface && horse.trueSurface !== '芝';
+        const clashDist = horse.discoveredDist && horse.trueDist === '短距離';
+        const avoidProb = (clashSurf || clashDist) ? 0.82 : 0.12;
+        if (Math.random() >= avoidProb) {
+          if (canUpset3Win) {
+            unlockTitle('t_fan_upset');
+            showToast(`ファン投票選出：3勝馬の身で『${fanRace.name}』へ格上挑戦`);
+          } else {
+            showToast(`ファン投票上位選出：『${fanRace.name}』へ出走`);
+          }
+          return fanRace;
+        }
+      }
+    }
+  }
+
+  let candidates = RACES_DB.filter(r =>
+    (r.league === 'jra' || r.league === 'both') &&
+    r.seasons.includes(p.season) &&
+    p.age >= r.minAge && p.age <= r.maxAge &&
+    (r.sex === 'all' || r.sex === horse.sex) &&
+    (!horse.isGelding || !r.noGelding) &&
+    horse.classId >= r.minClass && horse.classId <= r.maxClass
+  );
+
+  if (horse.discoveredSurface && horse.trueSurface === '障害') {
+    const hurdles = candidates.filter(r => r.surf === '障害');
+    if (hurdles.length > 0) candidates = hurdles;
+  } else if (!horse.discoveredSurface) {
+    candidates = candidates.filter(r => r.surf !== '障害' || Math.random() < 0.08);
+  }
+
+  const guided = horse.buffs.routeTurns > 0 || horse.buffs.agentTurns > 0;
+  const weighted = [];
+  for (const r of candidates) {
+    let w = r.grade >= 6 ? 4 : r.grade === 5 ? 3 : 2;
+    const targetSurf = (guided || horse.discoveredSurface) ? horse.trueSurface : horse.knownSurface;
+    const targetDist = (guided || horse.discoveredDist) ? horse.trueDist : horse.knownDist;
+    if (r.surf === targetSurf || r.surf === 'any') w += guided ? 8 : 3;
+    if (r.dist === targetDist || r.dist === 'any') w += guided ? 6 : 2;
+    for (let i = 0; i < w; i++) weighted.push(r);
+  }
+
+  if (weighted.length === 0) return { name: 'オープン特別', league: 'jra', grade: 3, surf: '芝', dist: '中距離' };
+  return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+function handleSpinClick() {
+  if (spinning || !horse || horse.retired) return;
+  if (autoMode) tryAutoOptimalItem();
+  runSlotSequence();
+}
+
+function generatePhaseOutcome(p) {
+  if (horse.geldingRecovery) {
+    horse.geldingRecovery = false;
+    return {
+      kind: 'rest_train', reelCount: 3, reels: [SYMS[1], SYMS[1], SYMS[3]],
+      title: '去勢手術からの順調な回復', desc: '気性が穏やかになり、落ち着いて調教に集中できるようになった。',
+      dSpd: 2, dSta: 3, dGut: 3, dPop: 2, dFat: -30
+    };
+  }
+
+  const luckBonus = (horse.trueLuck - 50) * 0.0025;
+  const is5Reel = horse.inEx || horse.buffs.key5 || (Math.random() < (0.08 + luckBonus));
+  if (horse.buffs.key5) { horse.buffs.key5 = false; unlockTitle('t_5reel'); }
+  if (is5Reel) unlockTitle('t_5reel');
+
+  if (p.type === 'grow' || p.type === 'prep') {
+    const r = Math.random() + luckBonus;
+    if (r > 0.88) {
+      return {
+        kind: 'train_super', reelCount: is5Reel ? 5 : 3,
+        reels: is5Reel ? [SYMS[4], SYMS[0], SYMS[1], SYMS[2], SYMS[4]] : [SYMS[4], SYMS[4], SYMS[4]],
+        title: '牧場で覚醒の兆し', desc: `抜群の動きを見せ素質が開花し始めた。${getGrowthFlavorText()}`,
+        dSpd: 6, dSta: 6, dGut: 6, dPop: 5, dFat: -5, tierUp: true
+      };
+    }
+    if (r > 0.76) {
+      return {
+        kind: 'item_find', reelCount: is5Reel ? 5 : 3,
+        reels: is5Reel ? [SYMS[5], SYMS[3], SYMS[5], SYMS[0], SYMS[5]] : [SYMS[5], SYMS[5], SYMS[3]],
+        title: '育成アイテムを進呈', desc: '順調な育成ぶりが評価され道具を受け取った。',
+        dSpd: 3, dSta: 3, dGut: 3, dPop: 3, dFat: -4, giveItem: true
+      };
+    }
+    if (r > 0.16) {
+      const pick = Math.floor(Math.random() * 3);
+      const titles = p.type === 'prep'
+        ? ['ゲート試験に一発合格', '入厩後の追い切りで好時計', '併せ馬で古馬を圧倒']
+        : ['坂路で軽快なフットワーク', '広大な放牧地で心肺強化', '併せ馬で抜群の勝負根性'];
+      return {
+        kind: 'train', reelCount: is5Reel ? 5 : 3,
+        reels: is5Reel ? [SYMS[pick], SYMS[pick], SYMS[3], SYMS[pick], SYMS[1]] : [SYMS[pick], SYMS[pick], SYMS[3]],
+        title: titles[pick], desc: getGrowthFlavorText(),
+        dSpd: pick === 0 ? 5 : 2, dSta: pick === 1 ? 5 : 2, dGut: pick === 2 ? 5 : 2, dPop: 2, dFat: 0
+      };
+    }
+    return {
+      kind: 'debuff', reelCount: 3, reels: [SYMS[6], SYMS[6], SYMS[1]],
+      title: '成長痛で一頓挫', desc: '少し慎重な調整が必要になった。',
+      dSpd: -2, dSta: -2, dGut: 0, dPop: 0, dFat: 5
+    };
+  }
+
+  const raceProb = horse.inEx ? 1.0 : (!horse.debuted ? 0.78 : (horse.fat >= 72 ? 0.25 : 0.64));
+  if (Math.random() < raceProb) {
+    const race = horse.inEx
+      ? { name: EX_RACES[Math.min(horse.exStage - 1, EX_RACES.length - 1)].name, league: 'ex', grade: 7, surf: horse.trueSurface, dist: horse.trueDist }
+      : pickTargetRace(p);
+    const expect = race.grade >= 6 || is5Reel ? '5/5' : race.grade >= 4 ? '4/5' : '3/5';
+    return {
+      kind: 'race', reelCount: is5Reel ? 5 : 3,
+      reels: is5Reel ? [SYMS[7], SYMS[4], SYMS[7], SYMS[2], SYMS[7]] : [SYMS[7], SYMS[7], SYMS[2]],
+      race, expect
+    };
+  }
+
+  const r = Math.random() + luckBonus;
+  if (r > 0.84) {
+    return {
+      kind: 'item_find', reelCount: is5Reel ? 5 : 3,
+      reels: is5Reel ? [SYMS[5], SYMS[5], SYMS[3], SYMS[5], SYMS[4]] : [SYMS[5], SYMS[5], SYMS[3]],
+      title: '調教先でレアアイテム発見', desc: '次走へ向けた心強いアイテムを手に入れた。',
+      dSpd: 3, dSta: 3, dGut: 3, dPop: 3, dFat: -6, giveItem: true
+    };
+  }
+  if (horse.temperIdx >= 2 && Math.random() < 0.30) {
+    const goodW = Math.random() < 0.45;
+    return {
+      kind: goodW ? 'train_super' : 'debuff', reelCount: 3,
+      reels: goodW ? [SYMS[2], SYMS[3], SYMS[4]] : [SYMS[6], SYMS[2], SYMS[6]],
+      title: goodW ? '気合の入った豪快な追い切り' : '気性難が顔を出し制御に苦戦',
+      desc: goodW ? '荒々しい気性がプラスに働き注目を集めた。' : '掛かってしまいスタミナを消耗。',
+      dSpd: goodW ? 5 : 1, dSta: goodW ? 2 : -3, dGut: 4, dPop: 5, dFat: 6
+    };
+  }
+  if (r > 0.26) {
+    return {
+      kind: 'rest_train', reelCount: 3, reels: [SYMS[1], SYMS[3], SYMS[0]],
+      title: '放牧リフレッシュ＆基礎トレ', desc: `脚部疲労をしっかり抜き、${getGrowthFlavorText()}`,
+      dSpd: 2, dSta: 3, dGut: 2, dPop: 2, dFat: -22
+    };
+  }
+  return {
+    kind: 'debuff', reelCount: 3, reels: [SYMS[6], SYMS[6], SYMS[1]],
+    title: '季節の変わり目でやや不調', desc: '馬体に少し張りがあり軽めの調整。',
+    dSpd: -2, dSta: -2, dGut: 0, dPop: 0, dFat: -4
+  };
+}
+
+function renderSymIcon(sym, colorClass = 'text-gold') {
+  return `<svg class="w-4 h-4 ${colorClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${sym.svg}</svg>`;
+}
+
+function runSlotSequence() {
+  spinning = true;
+  const p = getCurrentPhaseObj();
+  const res = generatePhaseOutcome(p);
+
+  const cont = document.getElementById('reels-container');
+  const modeLabel = document.getElementById('slot-mode-label');
+  cont.className = `grid ${res.reelCount === 5 ? 'grid-cols-5' : 'grid-cols-3'} gap-1.5 bg-[#080F0C] p-1.5 rounded-xl border border-white/10`;
+  modeLabel.textContent = horse.inEx ? '5 REEL EX MODE' : (res.reelCount === 5 ? '5 REEL HYPER MODE' : '3 REEL STANDARD');
+
+  cont.innerHTML = Array.from({ length: res.reelCount }).map((_, rIdx) => {
+    const stripSyms = [];
+    for (let k = 0; k < 6; k++) stripSyms.push(SYMS[(rIdx * 2 + k) % SYMS.length]);
+    const itemsHTML = [...stripSyms, ...stripSyms].map(s => `
+      <div class="reel-strip-item">
+        ${renderSymIcon(s, 'text-[#8E9E95]')}
+        <span class="text-[8px] font-bold text-muted mt-0.5">${s.label}</span>
+      </div>
+    `).join('');
+    return `
+      <div class="reel-cell reel-spinning h-[52px] rounded-lg bg-[#112019] border border-white/10 overflow-hidden relative">
+        <div class="reel-strip">${itemsHTML}</div>
+      </div>
+    `;
+  }).join('');
+
+  SoundFX.spin();
+  const cells = Array.from(cont.querySelectorAll('.reel-cell'));
+  const tickTimer = setInterval(() => { if (spinning) SoundFX.tick(); }, fastMode ? 60 : 85);
+
+  const isReach = res.reelCount === 3
+    ? (res.reels[0].id === res.reels[1].id)
+    : (res.reels[0].id === res.reels[1].id || res.kind === 'race' || res.kind === 'train_super');
+
+  const baseStep = fastMode ? 90 : 185;
+  const stepMs = res.reelCount === 5 ? Math.round(baseStep * 0.72) : baseStep;
+  const reachExtraMs = isReach ? (fastMode ? 105 : 195) : 0;
+
+  cells.forEach((cell, idx) => {
+    const isLast = idx === cells.length - 1;
+    const stopDelay = (fastMode ? 75 : 130) + stepMs * idx + (isLast ? reachExtraMs : 0);
+
+    if (isLast && isReach) {
+      const reachStartAt = (fastMode ? 75 : 130) + stepMs * (idx - 1) + 40;
+      setTimeout(() => {
+        cell.classList.add('reel-reach');
+        modeLabel.textContent = horse.inEx ? 'EX REACH — 世界制覇へ' : 'REACH — チャンス到来';
+        SoundFX.reach();
+      }, reachStartAt);
+    }
+
+    setTimeout(() => {
+      SoundFX.stop(idx);
+      const sym = res.reels[idx] || SYMS[0];
+      cell.classList.remove('reel-spinning', 'reel-reach');
+      cell.classList.add('reel-stopped');
+      cell.innerHTML = `
+        <div class="reel-inner h-full flex flex-col items-center justify-center">
+          ${renderSymIcon(sym, 'text-gold')}
+          <span class="text-[9px] font-bold text-[#F4F5F0] mt-0.5">${sym.label}</span>
+        </div>
+      `;
+
+      if (isLast) {
+        clearInterval(tickTimer);
+        const allMatch = res.reels.every(r => r.id === res.reels[0].id);
+        const isHit = allMatch || res.kind === 'train_super' || res.kind === 'item_find' || res.kind === 'race';
+        if (isHit) cells.forEach(c => c.classList.add('reel-win-soft'));
+        setTimeout(() => { resolveOutcome(res, p); }, fastMode ? 90 : (isHit ? 190 : 120));
+      }
+    }, stopDelay);
+  });
+}
+
+function resolveOutcome(res, pObj) {
+  const mObj = MOODS[horse.mood];
+  if (res.kind === 'race') {
+    playAutoRaceCutin(res.race, () => evaluateRaceResult(res, pObj));
+    return;
+  }
+
+  const mult2 = (horse.buffs.note2x && res.kind !== 'debuff') ? 2 : 1;
+  if (res.kind !== 'debuff') horse.buffs.note2x = false;
+  horse.spd = applyDiminishingStatGain(horse.spd, Math.round((res.dSpd || 0) * mObj.trainMult * mult2));
+  horse.sta = applyDiminishingStatGain(horse.sta, Math.round((res.dSta || 0) * mObj.trainMult * mult2));
+  horse.gut = applyDiminishingStatGain(horse.gut, Math.round((res.dGut || 0) * mObj.trainMult * mult2));
+  addPopularity((res.dPop || 0) + Math.ceil(mObj.popBonus * 0.4));
+  horse.fat = Math.max(0, Math.min(100, horse.fat + (res.dFat || 0)));
+  if (res.tierUp && horse.tier < 5) horse.tier++;
+  if (res.giveItem) addItemToHorse(rollRandomItem());
+
+  if (res.kind === 'debuff') SoundFX.bad(); else SoundFX.good();
+  setEventDisplay(pObj.short, res.title, res.desc, res.kind === 'debuff' ? '調整注意' : '成長UP', res.reelCount === 5 ? '5/5' : '3/5');
+  checkGoodsGeneration();
+  updateHUD();
+  spinning = false;
+  advancePhaseOrEnd();
+}
+
+function playAutoRaceCutin(race, onFinish) {
+  const ov = document.getElementById('overlay-race');
+  document.getElementById('race-cutin-badge').textContent = race.grade >= 7 ? 'EX WORLD GRAND PRIX' : race.grade === 6 ? 'GⅠ / JpnⅠ' : race.grade >= 4 ? 'GRADED STAKES' : 'OFFICIAL RACE';
+  document.getElementById('race-cutin-title').textContent = race.name;
+  document.getElementById('race-cutin-sub').textContent = `${race.surf === 'any' ? '平地' : race.surf}・${race.dist === 'any' ? '標準' : race.dist}`;
+  document.getElementById('race-cutin-call').textContent = 'ゲートが開いた。好位置につけて第4コーナーへ。';
+  document.getElementById('race-cutin-bar').style.width = '25%';
+  ov.classList.remove('hidden');
+
+  const d1 = fastMode ? 140 : 260;
+  setTimeout(() => {
+    document.getElementById('race-cutin-bar').style.width = '68%';
+    const dramaCalls = [
+      '直線に入った。内から鋭く脚を伸ばしてくる。',
+      '手応え抜群。一気に先頭へ並びかける。',
+      '異次元の末脚が炸裂。ゴール前大激戦。'
+    ];
+    document.getElementById('race-cutin-call').textContent = dramaCalls[Math.min(2, Math.floor(race.grade / 3))];
+    setTimeout(() => {
+      document.getElementById('race-cutin-bar').style.width = '100%';
+      setTimeout(() => { ov.classList.add('hidden'); onFinish(); }, fastMode ? 85 : 180);
+    }, d1);
+  }, d1);
+}
+
+function evaluateRaceResult(res, pObj) {
+  const r = res.race;
+  const mObj = MOODS[horse.mood];
+  horse.debuted = true;
+  horse.races++;
+
+  const surfMatch = r.surf === 'any' || r.surf === horse.trueSurface;
+  const distMatch = r.dist === 'any' || r.dist === horse.trueDist;
+  const guided = horse.buffs.agentTurns > 0;
+
+  if (!horse.discoveredSurface && (surfMatch || guided) && Math.random() < (guided ? 0.55 : 0.24)) {
+    horse.discoveredSurface = true; horse.knownSurface = horse.trueSurface;
+    unlockTitle('t_disc_surf'); showToast(`真の馬場適性【${horse.trueSurface}】が判明`);
+  }
+  if (!horse.discoveredDist && (distMatch || guided) && Math.random() < (guided ? 0.55 : 0.24)) {
+    horse.discoveredDist = true; horse.knownDist = horse.trueDist;
+    unlockTitle('t_disc_dist'); showToast(`真の距離適性【${horse.trueDist}】が判明`);
+  }
+  if (horse.discoveredSurface && horse.discoveredDist) unlockTitle('t_disc_both');
+  if (!surfMatch || !distMatch) horse.lostCount++;
+
+  const power = (horse.spd * 0.42 + horse.sta * 0.33 + horse.gut * 0.25) + horse.tier * 3.5 + (horse.isGelding ? 2.5 : 0);
+  const reqPower = [0, 26, 36, 46, 56, 66, 78, 86][r.grade] || 50;
+  let winProb = 0.34 + (power - reqPower) * 0.014 + (mObj.raceBonus * 0.012);
+  if (!surfMatch) winProb -= 0.16;
+  if (!distMatch) winProb -= 0.12;
+  if (horse.fat >= 55) winProb -= (horse.fat - 45) * 0.006;
+  if (horse.buffs.whip) { winProb += 0.24; horse.buffs.whip = false; }
+  winProb = Math.max(0.05, Math.min(0.92, winProb));
+
+  const basePrizes = [0, 550, 1100, 1850, 4200, 6800, 15000, 32000];
+  const roll = Math.random();
+
+  if (roll < winProb) {
+    horse.wins++;
+    if (horse.league === 'nar') horse.narWins++;
+    unlockTitle('t_first_win');
+    if (horse.wins === 1 && horse.classId === 0) horse.classId = 2;
+    else if (horse.classId < 5) horse.classId++;
+    if (horse.classId >= 5) unlockTitle('t_open_wall');
+
+    if (r.grade >= 4 && r.grade <= 5 && horse.classId < 6) horse.classId = 6;
+    if (r.grade >= 4) {
+      horse.gradedWins++;
+      unlockTitle('t_graded_win');
+      if (horse.isGelding) unlockTitle('t_gelding_hero');
+      if (pObj.age === 2) horse.age2GradedWin = true;
+      if (horse.lostCount >= 3) unlockTitle('t_late_bloom');
+      if (r.surf === '障害') unlockTitle('t_hurdle_king');
+    }
+    if (r.grade >= 6 || horse.inEx) {
+      const wasNotG1 = horse.classId < 7;
+      horse.g1Wins++;
+      horse.g1Top3++;
+      horse.classId = 7;
+      unlockTitle('t_g1_win');
+      if (horse.inEx) {
+        unlockTitle('t_ex_win');
+        if (wasNotG1) showToast('EX制覇により自動的に「GⅠ馬」へ昇格認定');
+      }
+      if (horse.league === 'nar') unlockTitle('t_nar_hero');
+    }
+
+    const prizeGain = Math.round(basePrizes[r.grade] * (0.92 + Math.random() * 0.22));
+    horse.prize += prizeGain;
+    if (!horse.isGelding) horse.breed += r.grade * 460 + 200;
+    const mult2 = horse.buffs.note2x ? 2 : 1; horse.buffs.note2x = false;
+    horse.spd = applyDiminishingStatGain(horse.spd, (2 + Math.ceil(r.grade * 0.6)) * mult2);
+    horse.sta = applyDiminishingStatGain(horse.sta, (1 + Math.ceil(r.grade * 0.5)) * mult2);
+    horse.gut = applyDiminishingStatGain(horse.gut, (2 + Math.ceil(r.grade * 0.6)) * mult2);
+    addPopularity(2 + r.grade * 2 + Math.ceil(mObj.popBonus * 0.5));
+    horse.fat = Math.min(100, horse.fat + Math.round((10 + r.grade * 2) * mObj.fatMult));
+
+    if (r.grade >= 4 && !horse.winLog.includes(r.name)) horse.winLog.push(r.name);
+    horse.raceHistory.push({ phase: pObj.short, name: r.name, place: 1, prize: prizeGain });
+
+    SoundFX.fanfare();
+    if (Math.random() < 0.20) addItemToHorse(rollRandomItem());
+    const visualHint = (horse.visualStar && Math.random() < 0.45) ? ' パドックではカメラマンが殺到する異様な人気ぶり。' : '';
+    setEventDisplay(horse.inEx ? 'EX制覇' : 'レース勝利', `${r.name} を制覇`, `堂々の走りで栄冠を掴み取った。${visualHint}`, `+${prizeGain.toLocaleString()}万円`, res.expect);
+
+    if (Math.random() < 0.015) {
+      const unmadeBuzz = BUZZ_GOODS_TEMPLATES.filter(b => !horse.goodsMadeKeys.includes(b.key));
+      if (unmadeBuzz.length > 0) grantOfficialGood(unmadeBuzz[Math.floor(Math.random() * unmadeBuzz.length)], true);
+    }
+  } else {
+    const place = roll < winProb + 0.22 ? 2 : roll < winProb + 0.42 ? 3 : 4 + Math.floor(Math.random() * 8);
+    if (place === 2) horse.seconds++;
+    else if (place === 3) horse.thirds++;
+    else horse.others++;
+
+    if (r.grade >= 6 && place <= 3) horse.g1Top3++;
+    if (horse.classId === 0) horse.classId = 1;
+    const subMult = place === 2 ? 0.38 : place === 3 ? 0.22 : 0.05;
+    const subPrize = Math.round(basePrizes[r.grade] * subMult);
+    horse.prize += subPrize;
+    horse.gut = applyDiminishingStatGain(horse.gut, 2);
+    addPopularity(1 + Math.ceil(mObj.popBonus * 0.4));
+    horse.fat = Math.min(100, horse.fat + Math.round(9 * mObj.fatMult));
+    SoundFX.bad();
+    horse.raceHistory.push({ phase: pObj.short, name: r.name, place, prize: subPrize });
+    const visualLoseHint = (horse.visualStar && Math.random() < 0.55) ? ' 敗戦後もパドックで異様な歓声を浴びている。' : '';
+    setEventDisplay('レース結果', `${r.name} は${place}着`, `${place <= 3 ? '惜しくも勝利に届かず好走。' : '展開が向かず敗退。次走で巻き返そう。'}${visualLoseHint}`, `+${subPrize.toLocaleString()}万円`, res.expect);
+
+    if (Math.random() < 0.012) {
+      const unmadeBuzz = BUZZ_GOODS_TEMPLATES.filter(b => !horse.goodsMadeKeys.includes(b.key));
+      if (unmadeBuzz.length > 0) grantOfficialGood(unmadeBuzz[Math.floor(Math.random() * unmadeBuzz.length)], true);
+    }
+  }
+
+  if (horse.pop >= 95) unlockTitle('t_all_star');
+  checkGoodsGeneration();
+  updateHUD();
+  spinning = false;
+  advancePhaseOrEnd();
+}
+
+/* ==========================================================================
+   9. フェーズ進行・去勢・EX突入演出・地方分岐・繁殖オファー
+   ========================================================================== */
+function triggerExStageEntry() {
+  horse.inEx = true;
+  horse.exStage = 1;
+  horse.exQualified = true;
+  applyLeagueTheme('ex');
+  unlockTitle('t_ex_enter');
+  SoundFX.exFanfare();
+
+  const ov = document.getElementById('overlay-ex-enter');
+  ov.classList.remove('hidden');
+  setTimeout(() => {
+    ov.classList.add('hidden');
+    showToast('EXTRA STAGE突入：5リールEXモード開放');
+    updateHUD();
+    scheduleNextAuto();
+  }, fastMode ? 850 : 1600);
+}
+
+function advancePhaseOrEnd() {
+  if (Math.random() < (horse.isGelding ? 0.25 : 0.45)) {
+    horse.mood = horse.isGelding ? [0, 3, 4][Math.floor(Math.random() * 3)] : Math.floor(Math.random() * MOODS.length);
+  }
+  if (horse.buffs.routeTurns > 0) horse.buffs.routeTurns--;
+  if (horse.buffs.agentTurns > 0) horse.buffs.agentTurns--;
+  if (horse.buffs.goodsPopTurns > 0) horse.buffs.goodsPopTurns--;
+
+  // 去勢（セン馬化）イベント
+  const curP = PHASES[horse.phase];
+  if (horse.sex === '牡' && !horse.isGelding && curP && curP.age >= 2 && curP.age <= 4 && horse.temperIdx >= 2 && horse.g1Wins === 0) {
+    if (Math.random() < (horse.temperIdx === 3 ? 0.14 : 0.07)) {
+      horse.sex = 'セ';
+      horse.isGelding = true;
+      horse.geldingRecovery = true;
+      horse.temperIdx = 1;
+      horse.breed = 0;
+      horse.mood = 4;
+      showToast('去勢手術を実施：表記が「セ」となり気性が安定した');
+    }
+  }
+
+  if (horse.fat >= 88 && Math.random() < (horse.fat - 80) * 0.03) {
+    horse.hadInjuryAlert = true;
+    const shoeIdx = horse.items.findIndex(x => x.id === 'horseshoe');
+    if (shoeIdx !== -1) {
+      horse.items.splice(shoeIdx, 1);
+      horse.fat = 35; horse.reviveCount++;
+      unlockTitle('t_phoenix');
+      showToast('黄金の蹄鉄が砕け散り、故障引退を回避した');
+      updateHUD();
+    } else {
+      const reasons = ['屈腱炎の発症により現役続行を断念', '調教中の骨折により無念の引退', '重度のじん帯損傷のため引退'];
+      retireHorse(reasons[Math.floor(Math.random() * reasons.length)]);
+      return;
+    }
+  }
+
+  if (horse.inEx) {
+    const lastRace = horse.raceHistory[horse.raceHistory.length - 1];
+    const wonEx = lastRace && lastRace.place === 1;
+    let keepProb = wonEx ? 0.70 : 0.32;
+    if (horse.isGelding) keepProb += 0.08;
+    if (horse.buffs.exInvite) { keepProb += 0.25; horse.buffs.exInvite = false; }
+    if (Math.random() < keepProb && horse.exStage < 5) {
+      horse.exStage++; updateHUD(); scheduleNextAuto();
+    } else {
+      retireHorse(wonEx ? '世界最高峰の舞台を制し伝説として勇退' : '世界の壁に挑み抜き有終の美を飾って引退');
+    }
+    return;
+  }
+
+  horse.phase++;
+  const nextP = PHASES[horse.phase];
+
+  if (nextP && nextP.id === '3a' && horse.league === 'jra' && horse.classId <= 1) {
+    if (horse.trueSurface === 'ダート' || horse.pop >= 40 || Math.random() < 0.65) {
+      horse.league = 'nar'; applyLeagueTheme('nar');
+      showToast('地方競馬へ電撃移籍。ナイター戦線で再起を図る');
+    } else {
+      retireHorse(!horse.debuted ? '体質が整わず未出走のまま引退' : '賞金不足で出られるレースがなくなり引退');
+      return;
+    }
+  }
+
+  if (horse.league === 'nar' && horse.narWins >= 2 && !horse.narBranchDone) {
+    horse.narBranchDone = true;
+    pauseAutoForChoice(
+      'NAR BREAKTHROUGH',
+      '地方戦線で実力を証明。今後の進路は？',
+      `${horse.name}が地方で勝ち星を重ねた。中央へ返り咲くか、地方の頂点を目指すか選択しよう。`,
+      '中央競馬（JRA）へ電撃再転入する',
+      () => {
+        horse.league = 'jra';
+        if (horse.classId < 3) horse.classId = 3;
+        applyLeagueTheme('jra'); unlockTitle('t_nar_return');
+        showToast('中央競馬へ電撃再転入を果たした'); updateHUD();
+      },
+      '地方に残り「地方の英雄」を目指す',
+      () => {
+        if (horse.classId < 5) horse.classId = 5;
+        showToast('地方の英雄としてJpnⅠ制覇を目指す'); updateHUD();
+      }
+    );
+    return;
+  }
+
+  if (nextP && horse.sex === '牝' && (nextP.id === '4a' || nextP.id === '5a') && horse.classId >= 2 && horse.classId <= 5) {
+    if (Math.random() < 0.32) {
+      pauseAutoForChoice(
+        'BROODMARE OFFER',
+        '繁殖牝馬としての引退打診',
+        `成績の頭打ちと良血背景を踏まえ、牧場から繁殖牝馬入りのオファーが届きました。（現在繁殖価値: ${horse.breed.toLocaleString()}pt）`,
+        '繁殖牝馬として引退する（価値ボーナス）',
+        () => {
+          horse.breed += 1500; unlockTitle('t_brood_f');
+          retireHorse('血統価値と今後の馬生を見据え繁殖牝馬として引退');
+        },
+        'まだ現役を続行して上を目指す',
+        () => { updateHUD(); }
+      );
+      return;
+    }
+  }
+
+  // 6秋終了時のEX突入判定 or 引退
+  if (horse.phase >= PHASES.length) {
+    const canEnterEx = horse.g1Wins >= 1 || (horse.prize >= 35000 && horse.g1Top3 >= 2) || horse.prize >= 40000 || horse.buffs.exInvite;
+    if (canEnterEx) {
+      triggerExStageEntry();
+      return;
+    }
+    let finalReason = '年齢の節目を迎え、惜しまれながら現役を引退';
+    if (horse.isGelding) {
+      if (horse.pop >= 65 || horse.coat === 'gray' || horse.coat === 'white' || Math.random() < 0.45) {
+        unlockTitle('t_gelding_lead');
+        unlockTitle('t_lead_horse');
+        finalReason = '穏やかな気性を買われ、競馬場の誘導馬として第二の馬生へ';
+      } else {
+        finalReason = '長い現役生活を終え、乗馬・功労馬として余生を過ごす';
+      }
+    } else if (horse.sex === '牝' && horse.breed >= 2000) {
+      unlockTitle('t_brood_f');
+      finalReason = '血統価値を評価され繁殖牝馬として引退';
+    } else if (horse.g1Wins >= 1 || horse.breed >= 3000) {
+      finalReason = '輝かしい実績を引っ提げ種牡馬入りが決定';
+    } else if (horse.pop >= 70 && Math.random() < 0.4) {
+      unlockTitle('t_lead_horse');
+      finalReason = 'ファンの声援を受け競馬場の誘導馬にスカウトされ引退';
+    }
+    retireHorse(finalReason);
+    return;
+  }
+
+  updateHUD();
+  scheduleNextAuto();
+}
+
+function pauseAutoForChoice(badge, title, desc, labelA, fnA, labelB, fnB) {
+  const wasAuto = autoMode;
+  stopAuto();
+  const modal = document.getElementById('modal-choice');
+  document.getElementById('choice-badge').textContent = badge;
+  document.getElementById('choice-title').textContent = title;
+  document.getElementById('choice-desc').textContent = desc;
+  const bA = document.getElementById('btn-choice-a');
+  const bB = document.getElementById('btn-choice-b');
+  bA.textContent = labelA;
+  bB.textContent = labelB;
+  bA.onclick = () => { modal.classList.add('hidden'); fnA(); if (wasAuto && !horse.retired) startAuto(); };
+  bB.onclick = () => { modal.classList.add('hidden'); fnB(); if (wasAuto && !horse.retired) startAuto(); };
+  modal.classList.remove('hidden');
+}
+
+/* ==========================================================================
+   10. 引退・トレカ判定・リザルト表示・PNG保存・SNSシェア
+   ========================================================================== */
+function determineCardFrames(h, reason) {
+  let baseId = 'rank_c';
+  if (h.g1Wins >= 3 || h.prize >= 120000) baseId = 'rank_legend';
+  else if (h.g1Wins >= 2 || h.prize >= 75000) baseId = 'rank_ur';
+  else if (h.g1Wins >= 1 || h.prize >= 42000) baseId = 'rank_ssr';
+  else if (h.gradedWins >= 1 || h.prize >= 22000) baseId = 'rank_sr';
+  else if (h.classId >= 5 || h.prize >= 10000) baseId = 'rank_r';
+  else if (h.wins >= 1) baseId = 'rank_n';
+
+  let parallelId = null;
+  if (h.inEx && h.g1Wins >= 1) parallelId = 'para_world';
+  else if (h.races >= 3 && h.wins === h.races) parallelId = 'para_undefeated';
+  else if (h.reviveCount >= 1) parallelId = 'para_phoenix';
+  else if (reason.includes('誘導馬')) parallelId = 'para_ceremony';
+  else if (h.league === 'nar' && h.gradedWins >= 1) parallelId = 'para_night';
+  else if (h.trueSurface === '障害' && h.gradedWins >= 1) parallelId = 'para_hurdle';
+  else if (h.visualStar || h.goodsMadeKeys.length >= 3) parallelId = 'para_idol';
+  else if (h.sex === '牝' && reason.includes('繁殖牝馬')) parallelId = 'para_royal';
+  else if (!h.discoveredSurface && !h.discoveredDist && h.races >= 4) parallelId = 'para_labyrinth';
+  else if (h.age2GradedWin) parallelId = 'para_rising';
+  else if (h.temperIdx === 3 && h.gradedWins >= 1) parallelId = 'para_thunder';
+  else if (!h.debuted) parallelId = 'para_phantom';
+
+  return { baseId, parallelId };
+}
+
+function buildEpithet(h, reason) {
+  if (h.inEx && h.g1Wins >= 1) return '『世界を制した伝説の駿馬』';
+  if (h.races >= 3 && h.wins === h.races) return '『土つかずの無敗神話』';
+  if (h.isGelding && h.g1Wins >= 1) return '『不屈の魂を宿すセン馬の星』';
+  if (h.visualStar) return '『ターフを魅了した天性のアイドル』';
+  if (h.g1Wins >= 2) return '『時代を築いたGⅠの覇者』';
+  if (h.g1Wins === 1) return '『頂点に名を刻みしGⅠ馬』';
+  if (h.gradedWins >= 1) return '『重賞戦線の誇り高き勝者』';
+  if (reason.includes('誘導馬')) return '『ターフを導く白き案内役』';
+  if (h.wins >= 1) return '『緑のターフを駆けた駿馬』';
+  return '『夢の続きを託された若駒』';
+}
+
+function retireHorse(reason) {
+  stopAuto();
+  horse.retired = true;
+
+  if (horse.races >= 3 && horse.wins === horse.races) unlockTitle('t_undefeated');
+  if (!horse.discoveredSurface && !horse.discoveredDist && horse.races >= 4) unlockTitle('t_labyrinth');
+
+  const { baseId, parallelId } = determineCardFrames(horse, reason);
+  unlockFrame(baseId);
+  if (parallelId) unlockFrame(parallelId);
+
+  const serialStr = 'NO.' + String(saveData.serial).padStart(4, '0');
+  saveData.serial++;
+
+  const rec = {
+    serial: serialStr,
+    name: horse.name,
+    sex: horse.sex,
+    coat: horse.coat,
+    marking: horse.marking,
+    className: CLASSES[horse.classId],
+    phaseEnd: getCurrentPhaseObj().short,
+    league: horse.inEx ? 'EX' : (horse.league === 'nar' ? '地方' : 'JRA'),
+    races: horse.races,
+    wins: horse.wins,
+    seconds: horse.seconds,
+    thirds: horse.thirds,
+    others: horse.others,
+    g1Wins: horse.g1Wins,
+    gradedWins: horse.gradedWins,
+    prize: horse.prize,
+    breed: horse.isGelding ? 0 : horse.breed,
+    isGelding: horse.isGelding,
+    pop: Math.round(horse.pop),
+    goodsCount: horse.goods.length,
+    goodsNames: horse.goods.map(g => g.shortName),
+    winLog: [...horse.winLog],
+    raceHistory: [...horse.raceHistory],
+    trueSurface: horse.trueSurface,
+    trueDist: horse.trueDist,
+    temperName: TEMPERS[horse.temperIdx],
+    trueLuck: horse.trueLuck,
+    visualStar: horse.visualStar,
+    discoveredSurface: horse.discoveredSurface,
+    discoveredDist: horse.discoveredDist,
+    reason,
+    epithet: buildEpithet(horse, reason),
+    baseFrameId: baseId,
+    parallelFrameId: parallelId,
+    newTitles: [...horse.newTitlesThisRun],
+    inEx: horse.inEx
+  };
+
+  saveData.history.unshift(rec);
+  if (saveData.history.length > 50) saveData.history.pop();
+  persistSave();
+  refreshTitleStats();
+  showResultCardModal(rec);
+}
+
+function showResultCardModal(rec) {
+  currentResultRecord = rec;
+  cardShowBaseView = false;
+  renderMemorialCard(rec);
+
+  const modal = document.getElementById('modal-retire');
+  modal.classList.remove('hidden');
+  const scrollArea = document.getElementById('retire-scroll-area');
+  scrollArea.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function renderMemorialCard(rec) {
+  const frameId = (!cardShowBaseView && rec.parallelFrameId) ? rec.parallelFrameId : rec.baseFrameId;
+  const frame = CARD_FRAMES.find(f => f.id === frameId) || CARD_FRAMES[0];
+
+  const card = document.getElementById('memorial-card');
+  card.className = `w-full max-w-[360px] rounded-2xl p-3 border-2 card-foil-sheen relative shrink-0 overflow-hidden shadow-2xl ${frame.css}`;
+
+  document.getElementById('res-rank-badge').textContent = frame.badge;
+  const pBadge = document.getElementById('res-parallel-badge');
+  const tBtn = document.getElementById('btn-toggle-parallel');
+  if (rec.parallelFrameId) {
+    pBadge.classList.toggle('hidden', cardShowBaseView);
+    tBtn.classList.remove('hidden');
+    tBtn.textContent = cardShowBaseView ? 'パラレル枠を見る' : '基本枠を見る';
+  } else {
+    pBadge.classList.add('hidden');
+    tBtn.classList.add('hidden');
+  }
+
+  document.getElementById('res-league-tag').textContent = rec.league;
+  document.getElementById('res-serial').textContent = rec.serial;
+  document.getElementById('res-horse-face').innerHTML = renderHorseFaceSVG(rec.coat, rec.marking, 0, rec.inEx);
+  document.getElementById('res-epithet').textContent = rec.epithet;
+  document.getElementById('res-name').textContent = rec.name;
+  document.getElementById('res-sex-coat').textContent = `${rec.sex}・${COAT_NAMES[rec.coat]}`;
+  document.getElementById('res-class').textContent = rec.className;
+  document.getElementById('res-phase-end').textContent = rec.phaseEnd;
+
+  const winsWrap = document.getElementById('res-wins-wrap');
+  const winsList = document.getElementById('res-wins-list');
+  if (rec.winLog && rec.winLog.length > 0) {
+    winsWrap.classList.remove('hidden');
+    winsList.innerHTML = rec.winLog.slice(0, 3).map(w => `<span class="px-1.5 py-0.5 rounded bg-[#D4B475]/20 border border-[#D4B475]/40 text-[8px] font-bold text-gold">${w}</span>`).join('');
+  } else {
+    winsWrap.classList.add('hidden');
+  }
+
+  document.getElementById('res-record-full').textContent = `${rec.races}戦${rec.wins}勝 [${rec.wins}-${rec.seconds}-${rec.thirds}-${rec.others}]`;
+  document.getElementById('res-graded-counts').textContent = `GⅠ ${rec.g1Wins}勝 / 重賞 ${rec.gradedWins}勝`;
+  document.getElementById('res-marking-tag').textContent = `白徴: ${getMarkingName(rec.marking)}`;
+  document.getElementById('res-prize').textContent = `${rec.prize.toLocaleString()}万`;
+  document.getElementById('res-breed').textContent = rec.isGelding ? '不可' : `${rec.breed.toLocaleString()}pt`;
+  document.getElementById('res-pop').textContent = rec.pop;
+  document.getElementById('res-goods-cnt').textContent = `${rec.goodsCount}種`;
+
+  const discBadge = document.getElementById('res-discovery-badge');
+  if (rec.visualStar) {
+    discBadge.textContent = '天性のアイドル顔';
+    discBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#D4B475]/20 text-gold border border-[#D4B475]/40';
+  } else if (rec.discoveredSurface && rec.discoveredDist) {
+    discBadge.textContent = '完全開花';
+    discBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#3FA876]/20 text-[#3FA876]';
+  } else {
+    discBadge.textContent = '一部判明';
+    discBadge.className = 'px-1.5 py-0.5 rounded text-[8px] font-bold bg-white/10 text-muted';
+  }
+
+  document.getElementById('res-true-apt').textContent = `${rec.trueSurface}/${rec.trueDist}`;
+  document.getElementById('res-true-tl').textContent = `${rec.temperName}/運${rec.trueLuck}`;
+  document.getElementById('res-reason-text').textContent = rec.reason;
+
+  const gBox = document.getElementById('res-goods-box');
+  if (rec.goodsNames && rec.goodsNames.length > 0) {
+    gBox.classList.remove('hidden');
+    document.getElementById('res-goods-list').innerHTML = rec.goodsNames.map(n => `<span class="px-2 py-0.5 rounded-md elevated text-[10px] font-bold text-gold">${n}</span>`).join('');
+  } else {
+    gBox.classList.add('hidden');
+  }
+
+  const tBox = document.getElementById('res-titles-box');
+  if (rec.newTitles && rec.newTitles.length > 0) {
+    tBox.classList.remove('hidden');
+    document.getElementById('res-titles-list').innerHTML = rec.newTitles.map(n => `<span class="px-2 py-0.5 rounded-md elevated text-[10px] font-bold text-[#F4F5F0]">${n}</span>`).join('');
+  } else {
+    tBox.classList.add('hidden');
+  }
+
+  const rh = document.getElementById('res-race-history');
+  if (rec.raceHistory && rec.raceHistory.length > 0) {
+    rh.innerHTML = rec.raceHistory.map(r => `
+      <div class="flex items-center justify-between py-1 hair-b">
+        <span class="text-muted tabular">[${r.phase}] <b class="text-[#F4F5F0]">${r.name}</b></span>
+        <span class="tabular font-bold ${r.place === 1 ? 'text-gold' : 'text-muted'}">${r.place}着</span>
+      </div>
+    `).join('');
+  } else {
+    rh.innerHTML = `<div class="text-muted py-1">出走履歴なし</div>`;
+  }
+}
+
+function toggleCardParallelView() {
+  if (!currentResultRecord) return;
+  cardShowBaseView = !cardShowBaseView;
+  renderMemorialCard(currentResultRecord);
+}
+
+function closeRetireAndStartNew() {
+  document.getElementById('modal-retire').classList.add('hidden');
+  returnToTitleScreen();
+}
+
+function enterScreenshotMode() {
+  const actions = document.getElementById('retire-actions');
+  const hint = document.getElementById('ss-exit-hint');
+  const scrollArea = document.getElementById('retire-scroll-area');
+  actions.classList.add('hidden');
+  hint.classList.remove('hidden');
+  scrollArea.classList.replace('justify-start', 'justify-center');
+  scrollArea.onclick = (e) => {
+    if (e.target.id === 'btn-toggle-parallel') return;
+    actions.classList.remove('hidden');
+    hint.classList.add('hidden');
+    scrollArea.classList.replace('justify-center', 'justify-start');
+    scrollArea.onclick = null;
+  };
+}
+
+function exportCardPNG() {
+  if (!currentResultRecord) return;
+  const r = currentResultRecord;
+  const canvas = document.createElement('canvas');
+  canvas.width = 720;
+  canvas.height = 1008;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 720, 1008);
+  grad.addColorStop(0, r.inEx ? '#221116' : '#112019');
+  grad.addColorStop(1, '#080F0C');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 720, 1008);
+
+  ctx.strokeStyle = '#D4B475';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(20, 20, 680, 968);
+
+  ctx.fillStyle = '#D4B475';
+  ctx.font = 'bold 24px Inter, sans-serif';
+  ctx.fillText(`TURF SLOT LEGENDS  ${r.serial}`, 48, 72);
+  ctx.fillStyle = '#8E9E95';
+  ctx.fillText(r.league, 610, 72);
+
+  // 馬の顔SVGをCanvasへ描画
+  const svgStr = renderHorseFaceSVG(r.coat, r.marking, 0, r.inEx).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  const img = new Image();
+  const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  const finishDraw = () => {
+    ctx.fillStyle = '#D4B475';
+    ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
+    ctx.fillText(r.epithet, 48, 410);
+
+    ctx.fillStyle = '#F4F5F0';
+    ctx.font = '900 44px "Noto Sans JP", sans-serif';
+    ctx.fillText(r.name, 48, 466);
+
+    ctx.fillStyle = '#8E9E95';
+    ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
+    ctx.fillText(`${r.sex}・${COAT_NAMES[r.coat]}・${getMarkingName(r.marking)} / ${r.className} (${r.phaseEnd})`, 48, 512);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(48, 545, 624, 190);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(48, 545, 624, 190);
+
+    ctx.fillStyle = '#F4F5F0';
+    ctx.font = 'bold 28px "Noto Sans JP", sans-serif';
+    ctx.fillText(`通算戦績: ${r.races}戦${r.wins}勝 [${r.wins}-${r.seconds}-${r.thirds}-${r.others}]`, 72, 598);
+    ctx.fillStyle = '#D4B475';
+    ctx.font = 'bold 26px "Noto Sans JP", sans-serif';
+    ctx.fillText(`獲得賞金: ${r.prize.toLocaleString()}万円`, 72, 650);
+    ctx.fillStyle = '#F4F5F0';
+    ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
+    ctx.fillText(`GⅠ ${r.g1Wins}勝 / 重賞 ${r.gradedWins}勝 / 人気 ${r.pop} / グッズ ${r.goodsCount}種`, 72, 700);
+
+    ctx.fillStyle = '#8E9E95';
+    ctx.font = 'bold 20px "Noto Sans JP", sans-serif';
+    ctx.fillText(`真の適性: ${r.trueSurface}・${r.trueDist} / 気性: ${r.temperName} / 運: ${r.trueLuck}`, 48, 790);
+    ctx.fillStyle = '#F4F5F0';
+    ctx.fillText(`引退理由: ${r.reason}`, 48, 835);
+
+    ctx.fillStyle = '#8E9E95';
+    ctx.font = 'bold 18px Inter, sans-serif';
+    ctx.fillText('TURF SLOT LEGENDS • MEMORIAL ARCHIVE', 48, 945);
+
+    const a = document.createElement('a');
+    a.download = `turf_slot_${r.name}_${r.serial}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('トレカPNG画像を保存しました');
+  };
+
+  img.onload = () => {
+    ctx.fillStyle = '#080F0C';
+    ctx.fillRect(220, 105, 280, 260);
+    ctx.drawImage(img, 240, 115, 240, 240);
+    URL.revokeObjectURL(url);
+    finishDraw();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); finishDraw(); };
+  img.src = url;
+}
+
+function shareSNS(platform) {
+  if (!currentResultRecord) return;
+  const r = currentResultRecord;
+  const text = `【TURF SLOT LEGENDS】\n${r.epithet}\n${r.name}（${r.sex}・${COAT_NAMES[r.coat]}）\n戦績: ${r.races}戦${r.wins}勝 / 賞金: ${r.prize.toLocaleString()}万円\n引退理由: ${r.reason}\n#ターフスロットレジェンズ`;
+  const enc = encodeURIComponent(text);
+
+  if (platform === 'copy') {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('戦績テキストをコピーしました'); } catch (e) {}
+    document.body.removeChild(ta);
+    return;
+  }
+  if (platform === 'native' && navigator.share) {
+    navigator.share({ title: 'TURF SLOT LEGENDS', text }).catch(() => {});
+    return;
+  }
+  const urls = {
+    x: `https://twitter.com/intent/tweet?text=${enc}`,
+    line: `https://social-plugins.line.me/lineit/share?text=${enc}`,
+    threads: `https://www.threads.net/intent/post?text=${enc}`
+  };
+  window.open(urls[platform] || urls.x, '_blank');
+}
+
+/* ==========================================================================
+   11. 4タブ切替・図鑑・ランキング・厩舎履歴・AUTO／速度／音声
+   ========================================================================== */
+function switchTab(tab) {
+  ['play', 'titles', 'ranking', 'history'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    const nav = document.getElementById('nav-' + t);
+    nav.className = t === tab
+      ? 'py-2 flex flex-col items-center justify-center gap-1 text-gold border-t-2 border-[#D4B475]'
+      : 'py-2 flex flex-col items-center justify-center gap-1 text-muted border-t-2 border-transparent';
+  });
+  if (tab === 'titles') renderTitlesAndFrames();
+  if (tab === 'ranking') renderRanking();
+  if (tab === 'history') renderHistory();
+}
+
+function renderTitlesAndFrames() {
+  document.getElementById('frame-collect-count').textContent = `${saveData.frames.length} / ${CARD_FRAMES.length}`;
+  document.getElementById('frame-grid').innerHTML = CARD_FRAMES.map(f => {
+    const unlocked = saveData.frames.includes(f.id);
+    return `
+      <div class="rounded-xl p-2 border ${unlocked ? 'border-[#D4B475]/50 bg-[#172B22]/60' : 'border-white/10 bg-black/30 opacity-50'}">
+        <div class="text-[9px] font-bold ${unlocked ? 'text-gold' : 'text-muted'}">${f.type === 'parallel' ? 'PARALLEL' : 'BASE'}</div>
+        <div class="text-[10px] font-bold text-[#F4F5F0] truncate mt-0.5">${unlocked ? f.name : '未開放フレーム'}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('title-collect-count').textContent = `${saveData.titles.length} / ${TITLES_DB.length}`;
+  document.getElementById('title-list').innerHTML = TITLES_DB.map(t => {
+    const unlocked = saveData.titles.includes(t.id);
+    return `
+      <div class="rounded-xl px-3 py-2 border ${unlocked ? 'border-[#D4B475]/40 bg-[#172B22]/50' : 'border-white/8 bg-black/25 opacity-55'} flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-black/40 text-gold">${t.cat}</span>
+            <span class="text-[11px] font-bold text-[#F4F5F0] truncate">${t.name}</span>
+          </div>
+          <div class="text-[9px] text-muted mt-0.5">${t.desc}</div>
+        </div>
+        <span class="text-[9px] font-bold shrink-0 ${unlocked ? 'text-[#3FA876]' : 'text-muted'}">${unlocked ? '獲得済' : '未獲得'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRanking() {
+  const combined = [...NPC_RANKING_BASE];
+  saveData.history.forEach(h => {
+    combined.push({ name: h.name, prize: h.prize, className: h.className, coat: h.coat, sex: h.sex, isNpc: false });
+  });
+  if (horse && !horse.retired && horse.prize > 0) {
+    combined.push({ name: horse.name + '（現役）', prize: horse.prize, className: CLASSES[horse.classId], coat: horse.coat, sex: horse.sex, isNpc: false });
+  }
+  combined.sort((a, b) => b.prize - a.prize);
+  const top15 = combined.slice(0, 15);
+
+  document.getElementById('ranking-list').innerHTML = top15.map((row, idx) => `
+    <div class="rounded-xl px-3 py-2 border ${row.isNpc ? 'border-white/8 bg-black/25' : 'border-[#D4B475]/60 bg-[#172B22]/70'} flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="tabular w-5 text-center font-black text-xs ${idx < 3 ? 'text-gold' : 'text-muted'}">${idx + 1}</span>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-[#F4F5F0] truncate">${row.name}</div>
+          <div class="text-[9px] text-muted">${row.sex}・${COAT_NAMES[row.coat]} / ${row.className}</div>
+        </div>
+      </div>
+      <div class="tabular text-xs font-bold text-gold shrink-0">${row.prize.toLocaleString()}万</div>
+    </div>
+  `).join('');
+}
+
+function renderHistory() {
+  const box = document.getElementById('history-list');
+  if (saveData.history.length === 0) {
+    box.innerHTML = `<div class="text-center text-xs text-muted py-8">まだ引退した競走馬はいません</div>`;
+    return;
+  }
+  box.innerHTML = saveData.history.map((h, idx) => `
+    <button onclick="openHistoryCard(${idx})" class="w-full text-left rounded-xl p-2.5 elevated flex items-center gap-3 active:scale-[0.99] transition">
+      <div class="w-12 h-12 rounded-lg bg-[#080F0C] border border-white/10 p-0.5 shrink-0">${renderHorseFaceSVG(h.coat, h.marking || 'none', 0, h.inEx)}</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-bold text-[#F4F5F0] truncate">${h.name}</span>
+          <span class="tabular text-[10px] font-bold text-gold shrink-0">${h.prize.toLocaleString()}万</span>
+        </div>
+        <div class="text-[9px] text-muted mt-0.5">${h.sex}・${COAT_NAMES[h.coat]} / ${h.className} / ${h.races}戦${h.wins}勝</div>
+        <div class="text-[9px] text-muted truncate mt-0.5">${h.reason}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+function openHistoryCard(idx) {
+  const rec = saveData.history[idx];
+  if (rec) showResultCardModal(rec);
+}
+
+function toggleAuto() {
+  if (!horse || horse.retired) return;
+  if (autoMode) stopAuto(); else startAuto();
+}
+
+function startAuto() {
+  autoMode = true;
+  const btn = document.getElementById('btn-auto');
+  btn.className = 'col-span-1 py-2.5 rounded-xl bg-[#9E3A3A] text-white flex flex-col items-center justify-center active:scale-[0.97] transition';
+  document.getElementById('auto-btn-label').className = 'text-[10px] font-bold text-white tracking-wider leading-none';
+  document.getElementById('auto-status-text').textContent = '停止';
+  document.getElementById('auto-status-text').className = 'text-[9px] font-bold text-white/90 mt-0.5';
+  if (!spinning) handleSpinClick();
+}
+
+function stopAuto() {
+  autoMode = false;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  const btn = document.getElementById('btn-auto');
+  btn.className = 'col-span-1 py-2.5 rounded-xl elevated flex flex-col items-center justify-center active:scale-[0.97] transition';
+  document.getElementById('auto-btn-label').className = 'text-[10px] font-bold text-gold tracking-wider leading-none';
+  document.getElementById('auto-status-text').textContent = 'OFF';
+  document.getElementById('auto-status-text').className = 'text-[9px] font-medium text-muted mt-0.5';
+}
+
+function scheduleNextAuto() {
+  if (!autoMode || !horse || horse.retired) return;
+  autoTimer = setTimeout(() => {
+    if (autoMode && !spinning && horse && !horse.retired) handleSpinClick();
+  }, fastMode ? 240 : 460);
+}
+
+function toggleSpeed() {
+  fastMode = !fastMode;
+  const el = document.getElementById('btn-speed');
+  el.textContent = fastMode ? '高速' : '通常';
+  el.className = fastMode
+    ? 'px-2 py-1 rounded-lg bg-[#D4B475] text-[#0B1410] text-[10px] font-bold active:scale-95'
+    : 'px-2 py-1 rounded-lg elevated text-[10px] font-bold text-muted active:scale-95';
+}
+
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  document.getElementById('icon-sound-on').classList.toggle('hidden', !SoundFX.enabled);
+  document.getElementById('icon-sound-off').classList.toggle('hidden', SoundFX.enabled);
+}
+
+/* ==========================================================================
+   12. 初期化
+   ========================================================================== */
+window.onload = function () {
+  randomizeTitleName();
+  selectTitleSex('random');
+  selectTitleCoat('random');
+  updateTitlePreview();
+  refreshTitleStats();
+};
+</script>
+</body>
+</html>
