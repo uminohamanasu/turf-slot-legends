@@ -69,7 +69,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* 目に優しい滑らかなスロット挙動（過度な点滅なし） */
+    /* スロット回転・停止・リーチ演出（目に優しい設計） */
     @keyframes reelStripScroll {
       0%   { transform: translateY(0); }
       100% { transform: translateY(-50%); }
@@ -81,8 +81,8 @@
       will-change: transform;
     }
     .reel-spinning .reel-strip {
-      animation: reelStripScroll 0.22s infinite linear;
-      opacity: 0.82;
+      animation: reelStripScroll 0.2s infinite linear;
+      opacity: 0.84;
     }
     .reel-strip-item {
       height: 54px;
@@ -94,9 +94,9 @@
     }
 
     @keyframes reelStopBounce {
-      0%   { transform: translateY(-7px) scale(0.97); }
-      55%  { transform: translateY(3px) scale(1.03); }
-      80%  { transform: translateY(-1px) scale(1.0); }
+      0%   { transform: translateY(-8px) scale(0.96); }
+      55%  { transform: translateY(3px) scale(1.04); }
+      82%  { transform: translateY(-1px) scale(1.0); }
       100% { transform: translateY(0) scale(1.0); }
     }
     .reel-stopped .reel-inner {
@@ -104,57 +104,146 @@
     }
 
     .reel-reach {
-      border-color: rgba(245, 200, 105, 0.92) !important;
-      box-shadow: 0 0 16px rgba(212, 180, 117, 0.38), inset 0 0 10px rgba(212, 180, 117, 0.16);
+      border-color: rgba(245, 200, 105, 0.96) !important;
+      box-shadow: 0 0 18px rgba(212, 180, 117, 0.48), inset 0 0 12px rgba(212, 180, 117, 0.22);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .reel-win-glow {
-      border-color: rgba(82, 204, 145, 0.92) !important;
-      box-shadow: 0 0 16px rgba(63, 168, 118, 0.32), inset 0 0 10px rgba(63, 168, 118, 0.14);
+      border-color: rgba(82, 204, 145, 0.95) !important;
+      box-shadow: 0 0 18px rgba(63, 168, 118, 0.4), inset 0 0 12px rgba(63, 168, 118, 0.18);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .theme-ex .reel-win-glow {
-      border-color: rgba(235, 206, 140, 0.95) !important;
-      box-shadow: 0 0 18px rgba(229, 200, 139, 0.36), inset 0 0 10px rgba(229, 200, 139, 0.15);
+      border-color: rgba(235, 206, 140, 0.98) !important;
+      box-shadow: 0 0 22px rgba(229, 200, 139, 0.48), inset 0 0 12px rgba(229, 200, 139, 0.2);
     }
     .reel-win-glow .reel-inner {
-      transform: scale(1.06);
+      transform: scale(1.07);
       transition: transform 0.2s ease;
     }
 
-    /* ライン上を走る光の走査エフェクト */
+    /* 光のライン走査 */
     @keyframes beamSweep {
       0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-      25%  { opacity: 0.75; }
-      75%  { opacity: 0.75; }
+      25%  { opacity: 0.85; }
+      75%  { opacity: 0.85; }
       100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
     }
     .win-light-beam {
       position: absolute;
       inset: 0;
-      width: 48%;
-      background: linear-gradient(90deg, transparent, rgba(255, 244, 204, 0.35), rgba(110, 231, 183, 0.25), transparent);
+      width: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 244, 204, 0.42), rgba(110, 231, 183, 0.3), transparent);
       pointer-events: none;
-      animation: beamSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: beamSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 目に優しい紙吹雪・金粉パーティクル */
-    @keyframes confettiFall {
-      0%   { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
-      15%  { opacity: 0.9; }
-      85%  { opacity: 0.85; }
-      100% { transform: translate3d(var(--dx, 18px), 220px, 0) rotate(var(--rot, 240deg)); opacity: 0; }
+    /* 衝撃波リング（紙吹雪なしのシャープな光波エフェクト） */
+    @keyframes shockwaveExpand {
+      0%   { transform: scale(0.25); opacity: 0.92; }
+      70%  { opacity: 0.45; }
+      100% { transform: scale(2.35); opacity: 0; }
     }
-    .confetti-piece {
+    .shockwave-ring {
       position: absolute;
-      top: 0;
-      border-radius: 2px;
+      width: 150px;
+      height: 150px;
+      border-radius: 9999px;
+      border: 2px solid var(--sw-color, #D4B475);
+      box-shadow: 0 0 22px var(--sw-color, rgba(212, 180, 117, 0.65)), inset 0 0 14px var(--sw-color, rgba(212, 180, 117, 0.4));
       pointer-events: none;
-      animation: confettiFall var(--dur, 1.05s) cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+      animation: shockwaveExpand 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* テンポを損なわない祝勝リボンバナー */
+    /* 全画面期待カットイン＆復活カットイン */
+    @keyframes fullCutinFade {
+      0%   { opacity: 0; }
+      14%  { opacity: 1; }
+      82%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes fullCutinBand {
+      0%   { transform: translateX(-110%) skewX(-12deg); opacity: 0; }
+      18%  { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      82%  { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      100% { transform: translateX(110%) skewX(-12deg); opacity: 0; }
+    }
+    @keyframes cutinSheen {
+      0%   { transform: translateX(-140%); }
+      100% { transform: translateX(260%); }
+    }
+    @keyframes diagonalSlash {
+      0%   { transform: translate(-120%, 120%) rotate(-32deg); opacity: 0; }
+      35%  { opacity: 0.95; }
+      100% { transform: translate(120%, -120%) rotate(-32deg); opacity: 0; }
+    }
+    .full-cutin-wrap {
+      animation: fullCutinFade 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .full-cutin-revival {
+      animation: fullCutinFade 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .anticipation-cutin {
+      animation: fullCutinBand 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .revival-cutin-band {
+      animation: fullCutinBand 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .anticipation-sheen {
+      animation: cutinSheen 0.56s ease-out forwards;
+    }
+    .diagonal-slash-line {
+      position: absolute;
+      width: 170%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #FFF4CC, #D4B475, transparent);
+      box-shadow: 0 0 18px rgba(212, 180, 117, 0.9);
+      animation: diagonalSlash 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* フリーズ・ブラックアウト演出 */
+    @keyframes freezeFade {
+      0%   { opacity: 0; }
+      8%   { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes freezeTextPop {
+      0%   { transform: scale(0.84); opacity: 0; letter-spacing: 0.28em; }
+      28%  { transform: scale(1.03); opacity: 1; letter-spacing: 0.14em; }
+      84%  { transform: scale(1.0); opacity: 1; letter-spacing: 0.14em; }
+      100% { transform: scale(1.06); opacity: 0; }
+    }
+    @keyframes freezeRing {
+      0%   { transform: scale(0.35); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .freeze-backdrop-anim { animation: freezeFade 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .freeze-text-anim     { animation: freezeTextPop 1.04s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .freeze-ring-anim     { animation: freezeRing 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* 金の蹄鉄クラック＆復活演出 */
+    @keyframes shoeShake {
+      0%   { transform: scale(0.76); opacity: 0; }
+      24%  { transform: scale(1.05); opacity: 1; }
+      44%  { transform: translate(-2px, 1px) rotate(-2deg); opacity: 1; }
+      60%  { transform: translate(2px, -1px) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shoeSplitLeft {
+      0%, 52% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100%    { transform: translate(-38px, 24px) rotate(-26deg); opacity: 0; }
+    }
+    @keyframes shoeSplitRight {
+      0%, 52% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100%    { transform: translate(38px, 26px) rotate(28deg); opacity: 0; }
+    }
+    .shoe-stage-anim { animation: shoeShake 0.45s ease-out forwards; }
+    .shoe-left-anim  { transform-origin: 48px 50px; animation: shoeSplitLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .shoe-right-anim { transform-origin: 52px 50px; animation: shoeSplitRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 祝勝リボンバナー */
     @keyframes ribbonSlide {
       0%   { transform: translateX(-110%); opacity: 0; }
       18%  { transform: translateX(0%); opacity: 1; }
@@ -165,7 +254,7 @@
       animation: ribbonSlide 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* すごろく時期バーのアクティブ発光 */
+    /* すごろく時期バー */
     .phase-chip-active {
       background: linear-gradient(135deg, #E2C482, #C59E54);
       color: #0B1410;
@@ -189,7 +278,7 @@
       transition: all 0.25s ease;
     }
 
-    /* 本格トレカ用ホロ・箔押しシマー */
+    /* トレカシマー */
     @keyframes foilDrift {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
@@ -233,8 +322,8 @@
 
 <div id="app-shell" class="relative w-full max-w-[430px] h-[100dvh] theme-jra flex flex-col overflow-hidden border-x border-white/10 transition-colors duration-500">
 
-  <!-- パーティクル＆祝勝リボンレイヤー（目に優しい非ブロッキング演出） -->
-  <div id="fx-layer" class="absolute inset-0 z-[54] pointer-events-none overflow-hidden"></div>
+  <!-- 非ブロッキング全画面演出レイヤー（期待カットイン・復活演出・衝撃波・祝勝リボン） -->
+  <div id="fx-layer" class="absolute inset-0 z-[55] pointer-events-none overflow-hidden flex items-center justify-center"></div>
 
   <!-- スリム1行キュー式トースト通知 -->
   <div id="toast-container" class="absolute top-[46px] left-3 right-3 z-[75] pointer-events-none flex flex-col items-center"></div>
@@ -344,7 +433,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="openPayoutGuideModal()" class="px-2 py-1 rounded-lg elevated text-[10px] font-bold text-gold active:scale-95" title="図柄・配当ガイド">
+      <button onclick="openPayoutGuideModal()" class="px-2 py-1 rounded-lg elevated text-[10px] font-bold text-gold active:scale-95" title="図柄・EXステージ案内">
         図柄表
       </button>
       <button id="btn-speed" onclick="toggleSpeed()" class="px-2 py-1 rounded-lg elevated text-[10px] font-bold text-muted active:scale-95">
@@ -361,7 +450,7 @@
   <main class="flex-1 overflow-hidden relative flex flex-col">
 
     <!-- ① 育成プレイ画面 -->
-    <section id="view-play" class="flex-1 flex flex-col justify-between p-2.5 gap-2 overflow-hidden">
+    <section id="view-play" class="flex-1 flex flex-col justify-between p-2.5 gap-1.5 overflow-hidden">
 
       <!-- すごろく風 横スクロール時期タイムラインバー -->
       <div class="surface rounded-xl px-2 py-1.5 shrink-0">
@@ -378,9 +467,9 @@
       <!-- 上部：競走馬ステータス＆大きな顔イラスト -->
       <div class="surface rounded-2xl p-2.5 shrink-0">
         <div class="flex items-center gap-2.5">
-          <div id="hud-face-box" class="w-[92px] h-[92px] rounded-xl bg-[#080F0C] border border-white/12 p-1 flex items-center justify-center shrink-0 overflow-hidden"></div>
+          <div id="hud-face-box" class="w-[88px] h-[88px] rounded-xl bg-[#080F0C] border border-white/12 p-1 flex items-center justify-center shrink-0 overflow-hidden"></div>
 
-          <div class="flex-1 min-w-0 flex flex-col justify-between h-[92px]">
+          <div class="flex-1 min-w-0 flex flex-col justify-between h-[88px]">
             <div>
               <div class="flex items-center justify-between gap-1.5">
                 <span id="hud-phase-badge" class="px-1.5 py-0.5 rounded bg-[#D4B475]/20 text-gold border border-[#D4B475]/40 font-bold text-[10px] tabular shrink-0">0歳夏</span>
@@ -411,11 +500,11 @@
           </div>
         </div>
 
-        <!-- 5ステータスバー（スタミナはバッテリー🔋表記、人気🌟と疲労を明確表示） -->
+        <!-- 5ステータスバー（⚡スピード / 🩷スタミナ / 🔥根性 / 🌟人気 / 💤疲労） -->
         <div id="stat-bars-grid" class="grid grid-cols-5 gap-1.5 mt-2 pt-2 hair-t rounded-lg transition-all">
           <div>
             <div class="flex items-baseline justify-between">
-              <span class="text-[8px] text-muted font-medium">⚡速力</span>
+              <span class="text-[8px] text-muted font-medium truncate">⚡スピード</span>
               <span id="stat-spd" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
             </div>
             <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-spd" class="h-full bg-[#38BDF8] transition-all duration-300" style="width:20%"></div></div>
@@ -423,15 +512,15 @@
           </div>
           <div>
             <div class="flex items-baseline justify-between">
-              <span class="text-[8px] text-muted font-medium">🔋持久</span>
+              <span class="text-[8px] text-muted font-medium truncate">🩷スタミナ</span>
               <span id="stat-sta" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
             </div>
-            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-sta" class="h-full bg-[#34D399] transition-all duration-300" style="width:20%"></div></div>
+            <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-sta" class="h-full bg-[#F472B6] transition-all duration-300" style="width:20%"></div></div>
             <div id="tier-sta" class="text-[8px] text-muted mt-0.5 truncate">未完成</div>
           </div>
           <div>
             <div class="flex items-baseline justify-between">
-              <span class="text-[8px] text-muted font-medium">🔥根性</span>
+              <span class="text-[8px] text-muted font-medium truncate">🔥根性</span>
               <span id="stat-gut" class="tabular text-[11px] font-bold text-[#F4F5F0]">20</span>
             </div>
             <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-gut" class="h-full bg-[#FB923C] transition-all duration-300" style="width:20%"></div></div>
@@ -439,7 +528,7 @@
           </div>
           <div>
             <div class="flex items-baseline justify-between">
-              <span class="text-[8px] text-muted font-medium">🌟人気</span>
+              <span class="text-[8px] text-muted font-medium truncate">🌟人気</span>
               <span id="stat-pop" class="tabular text-[11px] font-bold text-[#F4F5F0]">15</span>
             </div>
             <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-pop" class="h-full bg-[#FBBF24] transition-all duration-300" style="width:15%"></div></div>
@@ -447,7 +536,7 @@
           </div>
           <div>
             <div class="flex items-baseline justify-between">
-              <span class="text-[8px] text-muted font-medium">💤疲労</span>
+              <span class="text-[8px] text-muted font-medium truncate">💤疲労</span>
               <span id="stat-fat" class="tabular text-[11px] font-bold text-[#F87171]">0%</span>
             </div>
             <div class="h-1 bg-black/50 rounded-full overflow-hidden mt-1"><div id="bar-fat" class="h-full bg-[#F87171] transition-all duration-300" style="width:0%"></div></div>
@@ -469,22 +558,22 @@
           </div>
           <span class="text-[9px] text-muted">タップで使用</span>
         </div>
-        <div id="item-pocket-list" class="flex gap-1.5 overflow-x-auto no-scrollbar min-h-[28px] items-center"></div>
+        <div id="item-pocket-list" class="flex gap-1.5 overflow-x-auto no-scrollbar min-h-[26px] items-center"></div>
       </div>
 
-      <!-- 中段2：イベント＆実況レポート -->
-      <div class="surface flex-1 min-h-0 rounded-xl px-3 py-2 flex flex-col justify-between overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
+      <!-- 中段2：専用リザルト枠（#result-panel：文字被りを防ぐ独立カード） -->
+      <div id="result-panel" class="surface flex-1 min-h-[88px] rounded-xl px-3 py-2 flex flex-col justify-between overflow-hidden border-[#D4B475]/25">
+        <div class="flex items-center justify-between gap-2 shrink-0">
           <span id="ev-tag" class="px-2 py-0.5 rounded elevated text-[9px] font-bold text-gold tracking-wider">育成開始</span>
           <span id="ev-reward" class="tabular text-[10px] font-bold text-[#3FA876] truncate"></span>
         </div>
-        <div class="my-auto py-0.5">
-          <h3 id="ev-title" class="text-[13px] font-bold text-[#F4F5F0] leading-snug">牧場での新たな一歩</h3>
+        <div class="my-auto py-0.5 min-h-0">
+          <h3 id="ev-title" class="text-[13px] font-bold text-[#F4F5F0] leading-snug truncate">牧場での新たな一歩</h3>
           <p id="ev-desc" class="text-[11px] text-muted leading-snug mt-0.5 line-clamp-2">スロットを回して季節を進めよう。ケアは休養・放牧イベントで行われます。</p>
         </div>
-        <div class="flex items-center justify-between text-[9px] text-muted hair-t pt-1">
-          <span id="ev-ex-progress">EX条件: GⅠ制覇 または 賞金35,000万</span>
-          <span id="ev-expect" class="font-bold text-gold tabular">期待度 3/5</span>
+        <div class="flex items-center justify-between text-[9px] text-muted hair-t pt-1 shrink-0">
+          <span id="ev-ex-progress" class="truncate">EX条件: GⅠ制覇 / 賞金25,000万 / 重賞2勝+人気80</span>
+          <span id="ev-expect" class="font-bold text-gold tabular shrink-0 ml-2">期待度 3/5</span>
         </div>
       </div>
 
@@ -498,11 +587,11 @@
         <div id="reels-container" class="grid grid-cols-3 gap-1.5 bg-[#080F0C] p-1.5 rounded-xl border border-white/10">
           <div class="reel-cell h-[54px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
             <span class="text-base leading-none">⚡</span>
-            <span class="text-[9px] font-bold text-muted mt-0.5">速力</span>
+            <span class="text-[9px] font-bold text-muted mt-0.5">スピード</span>
           </div>
           <div class="reel-cell h-[54px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
-            <span class="text-base leading-none">🔋</span>
-            <span class="text-[9px] font-bold text-muted mt-0.5">持久</span>
+            <span class="text-base leading-none">🩷</span>
+            <span class="text-[9px] font-bold text-muted mt-0.5">スタミナ</span>
           </div>
           <div class="reel-cell h-[54px] rounded-lg bg-[#112019] border border-white/10 flex flex-col items-center justify-center">
             <span class="text-base leading-none">👑</span>
@@ -586,27 +675,17 @@
 
   <!-- ==================== オーバーレイ・モーダル群 ==================== -->
 
-  <!-- ① EXステージ突入プレステージ演出 -->
-  <div id="overlay-ex-enter" class="hidden absolute inset-0 z-[56] bg-[#160B0E]/96 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-    <div class="px-3 py-1 rounded border border-[#E5C88B]/60 text-[#E5C88B] text-[10px] font-bold tracking-[0.24em] mb-3">EXTRA STAGE UNLOCKED</div>
-    <h2 class="text-2xl font-black text-[#F4F5F0] tracking-wider">✨ 5 REEL EX MODE ✨</h2>
-    <p class="text-xs text-[#D5BFC6] mt-2 leading-relaxed">選ばれし実力馬のみが挑む国際最高峰の舞台へ。<br>スロットが5リールへ拡張され、世界制覇への挑戦が始まる。</p>
+  <!-- ① フリーズ・ブラックアウト演出オーバーレイ（EXステージ開放・伝説覚醒） -->
+  <div id="overlay-freeze" class="hidden absolute inset-0 z-[65] bg-[#020403] flex flex-col items-center justify-center p-6 text-center">
+    <div id="freeze-ring" class="w-40 h-40 rounded-full border-2 border-[#E5C88B]/85 shadow-[0_0_32px_rgba(229,200,139,0.55)] absolute pointer-events-none"></div>
+    <div class="w-60 h-[1px] bg-gradient-to-r from-transparent via-[#E5C88B] to-transparent mb-3"></div>
+    <div id="freeze-badge" class="px-3 py-1 rounded border border-[#E5C88B]/70 bg-[#E5C88B]/10 text-[#E5C88B] text-[10px] font-bold tracking-[0.24em]">EXTRA STAGE UNLOCKED</div>
+    <h2 id="freeze-title" class="text-2xl font-black text-[#F4F5F0] tracking-wider mt-3 drop-shadow-[0_0_16px_rgba(229,200,139,0.65)]">✨ 5 REEL EX MODE ✨</h2>
+    <p id="freeze-desc" class="text-xs text-[#D5BFC6] mt-2 leading-relaxed">選ばれし実力馬のみが挑む国際最高峰の舞台へ。<br>スロットが5リールへ拡張され、世界制覇への挑戦が始まる。</p>
+    <div class="w-60 h-[1px] bg-gradient-to-r from-transparent via-[#E5C88B] to-transparent mt-3"></div>
   </div>
 
-  <!-- ② レース自動演出カットイン（連打なし・全自動） -->
-  <div id="overlay-race" class="hidden absolute inset-0 z-50 bg-[#080F0C]/95 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
-    <div id="race-cutin-badge" class="px-3 py-1 rounded-md border border-[#D4B475]/50 text-gold font-bold text-[10px] tracking-[0.18em] mb-2">GⅠ RACE</div>
-    <h2 id="race-cutin-title" class="text-xl font-black text-[#F4F5F0]">日本ダービー</h2>
-    <p id="race-cutin-sub" class="text-xs text-muted font-medium mt-1">芝・中距離</p>
-    <div class="w-full my-5 p-4 rounded-xl surface">
-      <p id="race-cutin-call" class="text-xs font-bold text-[#F4F5F0] leading-relaxed">ゲートが開いた。好位置につけて第4コーナーへ。</p>
-    </div>
-    <div class="w-48 h-1.5 bg-white/10 rounded-full overflow-hidden">
-      <div id="race-cutin-bar" class="h-full bg-gradient-to-r from-[#3FA876] via-[#D4B475] to-[#FBBF24] transition-all duration-300" style="width:20%"></div>
-    </div>
-  </div>
-
-  <!-- ③ 休養・放牧ケアイベント＆分岐モーダル（care_event） -->
+  <!-- ② 休養・放牧ケアイベント＆分岐モーダル（care_event） -->
   <div id="modal-choice" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full rounded-2xl surface p-5 space-y-3.5 text-center border-[#D4B475]/50">
       <span id="choice-badge" class="px-2.5 py-0.5 rounded bg-[#D4B475]/15 text-gold border border-[#D4B475]/40 text-[9px] font-bold tracking-widest">DECISION</span>
@@ -619,34 +698,35 @@
     </div>
   </div>
 
-  <!-- ④ グッズ使用フェイク強化＆大喜び演出 -->
+  <!-- ③ グッズ使用フェイク強化＆大喜び演出 -->
   <div id="overlay-goods" class="hidden absolute inset-0 z-[55] bg-black/85 backdrop-blur-sm flex items-center justify-center p-5 text-center">
     <div class="w-full rounded-2xl surface border-[#D4B475]/50 p-5 space-y-3">
       <div class="text-[9px] font-bold text-gold tracking-[0.2em]">OFFICIAL MERCHANDISE</div>
       <h3 id="goods-ov-title" class="text-sm font-bold text-[#F4F5F0]">公式グッズ</h3>
       <div id="goods-ov-face" class="w-24 h-24 mx-auto rounded-xl bg-[#080F0C] border border-white/15 p-1"></div>
-      <div id="goods-ov-fake" class="text-sm font-black text-gold">⚡速力 +99!? / 🔥根性 MAX!!</div>
+      <div id="goods-ov-fake" class="text-sm font-black text-gold">⚡スピード +99!? / 🔥根性 MAX!!</div>
       <div id="goods-ov-punchline" class="text-[11px] font-medium text-muted">陣営も愛馬も大喜びしている</div>
     </div>
   </div>
 
-  <!-- ⑤ スロット図柄＆配当ガイドモーダル -->
+  <!-- ④ スロット図柄＆EXTRA STAGEガイドモーダル -->
   <div id="modal-payout" class="hidden absolute inset-0 z-[58] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-[380px] rounded-2xl surface border-[#D4B475]/50 p-4 space-y-3 max-h-[85dvh] overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between hair-b pb-2">
-        <span class="text-xs font-extrabold text-gold">🎰 スロット図柄＆システム案内</span>
+        <span class="text-xs font-extrabold text-gold">🎰 スロット図柄＆EXTRA STAGE案内</span>
         <button onclick="closePayoutGuideModal()" class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-[#F4F5F0]">閉じる</button>
       </div>
       <div id="payout-guide-list" class="grid grid-cols-2 gap-1.5 text-[10px]"></div>
       <div class="rounded-xl bg-black/35 border border-white/10 p-2.5 text-[10px] text-muted space-y-1 leading-relaxed">
-        <div class="font-bold text-gold">💡 ケアと人気の仕組み</div>
-        <div>・人気（🌟）はファン応援・注目度としてスロットと連動します。</div>
-        <div>・ケア（馬体ケア・疲労回復）はスロット図柄ではなく、<b>休養・放牧イベント（care_event）</b>やアイテムで行います。</div>
+        <div class="font-bold text-gold">💡 ケア・人気・EXTRA STAGEの仕組み</div>
+        <div>・<b>人気（🌟）</b>はファン応援・注目度としてスロットと連動します。</div>
+        <div>・<b>ケア</b>はスロット図柄ではなく、<b>休養・放牧イベント（care_event）</b>やアイテムで行います。</div>
+        <div>・<b>EXTRA STAGE（EX1〜EX5）</b>：GⅠ制覇、賞金25,000万以上、重賞2勝＋🌟人気80、または「海外遠征の招待状」で6歳秋完走後に突入！5リールEXモードで世界の頂点に挑みます。</div>
       </div>
     </div>
   </div>
 
-  <!-- ⑥ 本格コレクタブル・トレカ風リザルトモーダル（賞金ランキング表記なし・1画面完結） -->
+  <!-- ⑤ 本格コレクタブル・トレカ風リザルトモーダル（賞金ランキング表記なし・1画面完結） -->
   <div id="modal-retire" class="hidden absolute inset-0 z-[60] bg-[#060908]/98 flex flex-col overflow-hidden">
     <div id="retire-scroll-area" class="flex-1 overflow-y-auto no-scrollbar p-3 flex flex-col items-center justify-start">
 
@@ -783,7 +863,7 @@
 
 <script>
 /* ==========================================================================
-   1. Web Audio API 効果音
+   1. Web Audio API 効果音（必要時のみ派手に鳴動）
    ========================================================================== */
 const SoundFX = {
   ctx: null, enabled: true,
@@ -813,32 +893,44 @@ const SoundFX = {
     } catch (e) {}
   },
   spin() {
-    this.tone(240, 'triangle', 0.045, 0.09, 0);
-    this.tone(360, 'triangle', 0.045, 0.08, 0.03);
+    this.tone(240, 'triangle', 0.045, 0.08, 0);
   },
-  tick() { this.tone(640, 'sine', 0.015, 0.025, 0); },
+  tick() { this.tone(640, 'sine', 0.012, 0.02, 0); },
   stop(idx = 0) {
-    this.tone(160 + idx * 24, 'triangle', 0.075, 0.15, 0);
-    this.tone(480 + idx * 65, 'sine', 0.045, 0.06, 0.01);
+    this.tone(165 + idx * 24, 'triangle', 0.075, 0.15, 0);
+    this.tone(490 + idx * 65, 'sine', 0.045, 0.06, 0.01);
   },
   reach() {
-    [523, 659, 784].forEach((f, i) => this.tone(f, 'triangle', 0.07, 0.08, i * 0.045));
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.085, 0.11, i * 0.038));
   },
-  good() { this.tone(523, 'triangle', 0.11, 0.12, 0); this.tone(784, 'triangle', 0.16, 0.12, 0.08); },
+  freezeImpact() {
+    this.tone(65.41, 'sawtooth', 0.36, 0.18, 0);
+    this.tone(98.0, 'triangle', 0.32, 0.15, 0.03);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      this.tone(f, 'triangle', 0.24, 0.15, 0.32 + i * 0.065);
+    });
+  },
+  revivalBurst() {
+    this.tone(146.83, 'sawtooth', 0.16, 0.14, 0);
+    [440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+      this.tone(f, 'triangle', 0.2, 0.14, 0.12 + i * 0.055);
+    });
+  },
+  good() { this.tone(523.25, 'triangle', 0.12, 0.13, 0); this.tone(783.99, 'triangle', 0.18, 0.13, 0.07); },
   bad()  { this.tone(220, 'triangle', 0.14, 0.09, 0); this.tone(175, 'triangle', 0.18, 0.09, 0.1); },
   goodsJingle() {
-    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 'triangle', 0.14, 0.11, i * 0.055));
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 'triangle', 0.15, 0.12, i * 0.055));
   },
   fanfare() {
-    [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, 'triangle', 0.18, 0.12, i * 0.085));
+    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 'triangle', 0.2, 0.14, i * 0.075));
   },
   exFanfare() {
-    [392, 523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.22, 0.13, i * 0.08));
+    [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 'triangle', 0.24, 0.15, i * 0.075));
   }
 };
 
 /* ==========================================================================
-   2. マスターデータ（スタミナ＝バッテリー🔋、人気🌟とケア休養イベント分離）
+   2. マスターデータ（⚡スピード / 🩷スタミナ / 🎁アイテム / ⚠️ 注意 / 人気🌟とケア分離）
    ========================================================================== */
 const PHASES = [
   { id: '0s', short: '0夏', label: '0歳夏', age: 0, season: '夏', type: 'grow' },
@@ -871,7 +963,8 @@ const EX_TIMELINE_NODES = [
   { short: 'EX1', label: 'EX1' },
   { short: 'EX2', label: 'EX2' },
   { short: 'EX3', label: 'EX3' },
-  { short: 'EX4', label: 'EX4' }
+  { short: 'EX4', label: 'EX4' },
+  { short: 'EX5', label: 'EX5' }
 ];
 
 const CLASSES = ['未出走', '未勝利', '1勝クラス', '2勝クラス', '3勝クラス', 'オープン', '重賞馬', 'GⅠ馬'];
@@ -953,19 +1046,19 @@ const MOODS = [
 const NAME_PREFIX = ['ミライノ', 'アオゾラ', 'ギンガノ', 'カゼノ', 'ホシゾラ', 'ハヤテノ', 'アカツキ', 'スイセイ', 'ヒカリノ', 'ユメノ', 'タイヨウ', 'ギンレイ', 'コハクノ', 'シデンノ', 'リュウセイ', 'セイウンノ', 'クロガネ', 'ハクギンノ', 'アマネク', 'キセキノ'];
 const NAME_SUFFIX = ['カケラ', 'ハヤテ', 'ツバサ', 'コドウ', 'キセキ', 'センコウ', 'ハオウ', 'レジェンド', 'ホープ', 'トップ', 'クラウン', 'シャイン', 'メテオ', 'ストーム', 'ブレイブ', 'ナイト', 'スター', 'ビート', 'ソング', 'フューチャー'];
 
-// 全22種の実用アイテム（スタミナ表記は🔋持久に統一）
+// 全22種の実用アイテム
 const ITEMS_DB = [
-  { id: 'carrot',    name: '特選ニンジン',       rarity: 'N',   desc: '気分を前向きにし人気🌟微増' },
+  { id: 'carrot',    name: '特選ニンジン',       rarity: 'N',   desc: '気分を前向きにし🌟人気微増' },
   { id: 'sugar',     name: '黒糖おやつ',         rarity: 'N',   desc: '現在の気分をリセット' },
   { id: 'hood',      name: 'メンコ',             rarity: 'R',   desc: '入れ込み・怒りを鎮める' },
   { id: 'blinker',   name: 'ブリンカー',         rarity: 'R',   desc: '眠気から集中・闘志へ切替' },
-  { id: 'shadow',    name: 'シャドーロール',     rarity: 'R',   desc: '緊張緩和＋⚡速力微増' },
+  { id: 'shadow',    name: 'シャドーロール',     rarity: 'R',   desc: '緊張緩和＋⚡スピード微増' },
   { id: 'ice',       name: '冷却アイシング',     rarity: 'N',   desc: '💤疲労 -18%' },
   { id: 'massage',   name: '特製マッサージ',     rarity: 'R',   desc: '💤疲労 -32%＋穏やかへ' },
   { id: 'onsen',     name: '温泉療養チケット',   rarity: 'SR',  desc: '💤疲労 -55%＋リフレッシュ' },
   { id: 'horseshoe', name: '黄金の蹄鉄',         rarity: 'SSR', desc: '所持で故障引退を1度回避' },
-  { id: 'hill',      name: '坂路ハードメニュー', rarity: 'R',   desc: '⚡速力・🔋持久強化' },
-  { id: 'photo',     name: '名物フォトブック',   rarity: 'R',   desc: 'ファン人気🌟を大きく上昇' },
+  { id: 'hill',      name: '坂路ハードメニュー', rarity: 'R',   desc: '⚡スピード・🩷スタミナ強化' },
+  { id: 'photo',     name: '名物フォトブック',   rarity: 'R',   desc: 'ファン🌟人気を大きく上昇' },
   { id: 'feed',      name: '伝説の飼い葉',       rarity: 'SR',  desc: '全基礎能力を底上げ' },
   { id: 'note',      name: '名伯楽の特訓ノート', rarity: 'SR',  desc: '次フェーズの成長量2倍' },
   { id: 'temper',    name: '気性矯正レシピ',     rarity: 'R',   desc: '気性を穏やかに矯正' },
@@ -1142,15 +1235,15 @@ const NPC_RANKING_BASE = [
   { name: 'コハクノコドウ',   prize: 18500,  className: 'オープン', coat: 'brown',  sex: 'セ', isNpc: true }
 ];
 
-// カラフル絵文字スロット図柄（「ケア」はスロットから完全除外し、人気🌟と休養/放牧ケアイベントを分離）
+// カラフル絵文字スロット図柄（⚡スピード / 🩷スタミナ / 🎁アイテム / ⚠️ 注意）
 const SYMS = [
-  { id: 'spd',  emoji: '⚡', label: '速力',     color: '#38BDF8', payout: '速力UP' },
-  { id: 'sta',  emoji: '🔋', label: '持久',     color: '#34D399', payout: '持久UP' },
+  { id: 'spd',  emoji: '⚡', label: 'スピード', color: '#38BDF8', payout: 'スピードUP' },
+  { id: 'sta',  emoji: '🩷', label: 'スタミナ', color: '#F472B6', payout: 'スタミナUP' },
   { id: 'gut',  emoji: '🔥', label: '根性',     color: '#FB923C', payout: '根性UP' },
   { id: 'pop',  emoji: '🌟', label: '人気',     color: '#FBBF24', payout: '人気上昇' },
   { id: 'wake', emoji: '👑', label: '覚醒',     color: '#E879F9', payout: '素質開花' },
-  { id: 'item', emoji: '🎁', label: 'アイテム', color: '#60A5FA', payout: '道具獲得' },
-  { id: 'warn', emoji: '🌀', label: '波乱',     color: '#F87171', payout: '展開注意' },
+  { id: 'item', emoji: '🎁', label: 'アイテム', color: '#60A5FA', payout: 'アイテム獲得' },
+  { id: 'warn', emoji: '⚠️', label: '注意',     color: '#F87171', payout: 'アクシデント' },
   { id: 'race', emoji: '🏆', label: '大一番',   color: '#FACC15', payout: 'レース出走' }
 ];
 
@@ -1189,34 +1282,110 @@ let cardShowBaseView = false;
 let titleConfig = { name: 'ミライノカケラ', sex: 'random', coat: 'random', marking: 'stripe_thin' };
 
 /* ==========================================================================
-   4. 目に優しい華やか演出（紙吹雪パーティクル・光のライン走査・祝勝リボン）
+   4. 高揚感エフェクト（紙吹雪完全廃止・全画面カットイン・フリーズ・復活・衝撃波）
    ========================================================================== */
-function spawnConfettiBurst(count = 16, palette = ['#E6C885', '#3FA876', '#38BDF8', '#F472B6', '#FBBF24']) {
+function triggerShockwaveBurst(color = '#D4B475', rings = 2) {
   const fx = document.getElementById('fx-layer');
   if (!fx) return;
-  const actualCount = fastMode ? Math.max(6, Math.floor(count * 0.6)) : count;
-  for (let i = 0; i < actualCount; i++) {
-    const piece = document.createElement('div');
-    const leftPct = 8 + Math.random() * 84;
-    const dx = ((Math.random() - 0.5) * 80).toFixed(1) + 'px';
-    const rot = (140 + Math.random() * 280).toFixed(0) + 'deg';
-    const dur = ((fastMode ? 0.65 : 0.95) + Math.random() * 0.45).toFixed(2) + 's';
-    const w = (5 + Math.random() * 5).toFixed(1) + 'px';
-    const h = (7 + Math.random() * 6).toFixed(1) + 'px';
-    const col = palette[i % palette.length];
-
-    piece.className = 'confetti-piece';
-    piece.style.left = `${leftPct}%`;
-    piece.style.width = w;
-    piece.style.height = h;
-    piece.style.backgroundColor = col;
-    piece.style.setProperty('--dx', dx);
-    piece.style.setProperty('--rot', rot);
-    piece.style.setProperty('--dur', dur);
-    piece.style.animationDelay = `${(i * 0.025).toFixed(2)}s`;
-    fx.appendChild(piece);
-    setTimeout(() => piece.remove(), 1600);
+  for (let i = 0; i < rings; i++) {
+    setTimeout(() => {
+      const ring = document.createElement('div');
+      ring.className = 'shockwave-ring';
+      ring.style.setProperty('--sw-color', color);
+      fx.appendChild(ring);
+      setTimeout(() => ring.remove(), 750);
+    }, i * 110);
   }
+}
+
+function triggerAnticipationCutin(headline = '激アツ展開到来!!', tag = 'CHANCE', sub = 'HIGH EXPECTATION') {
+  const fx = document.getElementById('fx-layer');
+  if (!fx) return;
+  SoundFX.reach();
+  const el = document.createElement('div');
+  el.className = 'full-cutin-wrap absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black/75 flex flex-col items-center justify-center pointer-events-none px-4';
+  el.innerHTML = `
+    <div class="diagonal-slash-line"></div>
+    <div class="anticipation-cutin relative overflow-hidden w-full py-4 px-5 bg-gradient-to-r from-[#080F0C]/95 via-[#2B2009]/95 to-[#080F0C]/95 border-y-2 border-[#D4B475] shadow-[0_0_36px_rgba(212,180,117,0.45)] flex flex-col items-center text-center">
+      <div class="anticipation-sheen absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#fff4cc]/45 to-transparent pointer-events-none"></div>
+      <span class="px-2.5 py-0.5 rounded bg-[#D4B475]/20 border border-[#D4B475]/70 text-[9px] font-black tracking-[0.22em] text-gold">${tag}</span>
+      <div class="flex items-center justify-center gap-2 mt-1.5">
+        <span class="text-lg">⚡</span>
+        <span class="text-base font-black tracking-[0.14em] text-[#F6E2B3] drop-shadow-[0_0_12px_rgba(246,226,179,0.6)]">${headline}</span>
+        <span class="text-lg">⚡</span>
+      </div>
+      <span class="text-[9px] font-bold tracking-[0.18em] text-[#9EE3BF] mt-1">${sub}</span>
+    </div>
+  `;
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), fastMode ? 480 : 660);
+}
+
+function triggerFreezeBlackout(badge, title, desc, onFinished) {
+  const ov = document.getElementById('overlay-freeze');
+  const ring = document.getElementById('freeze-ring');
+  const titleEl = document.getElementById('freeze-title');
+  if (!ov) {
+    if (onFinished) onFinished();
+    return;
+  }
+  document.getElementById('freeze-badge').textContent = badge;
+  titleEl.textContent = title;
+  document.getElementById('freeze-desc').innerHTML = desc;
+
+  ov.classList.remove('hidden', 'freeze-backdrop-anim');
+  ring.classList.remove('freeze-ring-anim');
+  titleEl.classList.remove('freeze-text-anim');
+  void ov.offsetWidth;
+  ov.classList.add('freeze-backdrop-anim');
+  ring.classList.add('freeze-ring-anim');
+  titleEl.classList.add('freeze-text-anim');
+
+  SoundFX.freezeImpact();
+  const waitMs = fastMode ? 760 : 1140;
+  setTimeout(() => {
+    ov.classList.add('hidden');
+    triggerShockwaveBurst('#E5C88B', 3);
+    if (onFinished) onFinished();
+  }, waitMs);
+}
+
+function triggerRevivalSequence(title = '🔥 起死回生・逆転復活！', withHorseshoe = false) {
+  SoundFX.revivalBurst();
+  triggerShockwaveBurst('#E5C88B', 2);
+
+  const fx = document.getElementById('fx-layer');
+  if (!fx) return;
+  const el = document.createElement('div');
+  el.className = 'full-cutin-revival absolute inset-0 bg-gradient-to-b from-black/85 via-[#1A0D10]/70 to-black/85 flex flex-col items-center justify-center pointer-events-none px-4';
+
+  const shoeSVG = withHorseshoe ? `
+    <div class="shoe-stage-anim mb-2 flex flex-col items-center">
+      <svg viewBox="0 0 100 100" class="w-24 h-24 drop-shadow-[0_0_22px_rgba(212,180,117,0.8)] overflow-visible">
+        <g class="shoe-left-anim">
+          <path d="M 50 14 C 24 14, 15 36, 17 62 C 18 75, 25 84, 34 88 L 41 78 C 34 74, 30 67, 29 58 C 28 39, 34 26, 50 26 Z"
+                fill="#D4B475" stroke="#2B1C06" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g class="shoe-right-anim">
+          <path d="M 50 14 C 76 14, 85 36, 83 62 C 82 75, 75 84, 66 88 L 59 78 C 66 74, 70 67, 71 58 C 72 39, 66 26, 50 26 Z"
+                fill="#D4B475" stroke="#2B1C06" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </div>
+  ` : '';
+
+  el.innerHTML = `
+    <div class="diagonal-slash-line"></div>
+    ${shoeSVG}
+    <div class="revival-cutin-band relative overflow-hidden w-full py-4 px-5 bg-gradient-to-r from-[#160B0E]/95 via-[#331B12]/95 to-[#160B0E]/95 border-y-2 border-[#E5C88B] shadow-[0_0_40px_rgba(229,200,139,0.5)] flex flex-col items-center text-center">
+      <div class="anticipation-sheen absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#fff4cc]/50 to-transparent pointer-events-none"></div>
+      <span class="px-2.5 py-0.5 rounded bg-[#E5C88B]/20 border border-[#E5C88B]/70 text-[9px] font-black tracking-[0.24em] text-[#E5C88B]">REVIVAL BREAKTHROUGH</span>
+      <div class="text-base font-black tracking-[0.12em] text-[#FFF4CC] mt-1.5 drop-shadow-[0_0_14px_rgba(229,200,139,0.75)]">${title}</div>
+      <span class="text-[9px] font-bold tracking-[0.16em] text-[#F472B6] mt-1">${withHorseshoe ? '黄金の蹄鉄が身代わりとなり奇跡の復活！' : '劣勢を跳ね返す渾身の末脚！'}</span>
+    </div>
+  `;
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), fastMode ? 620 : 920);
 }
 
 function triggerWinLightBeam() {
@@ -1247,7 +1416,7 @@ function showCelebrationRibbon(label, sub = '') {
 }
 
 /* ==========================================================================
-   5. 洗練された競走馬の顔SVG（毛色・全9種の流星白徴・気分表情・EXオーラ）
+   5. 競走馬の顔SVG（毛色・全9種の流星白徴・気分表情・EXオーラ）
    ========================================================================== */
 function renderMarkingSVG(marking, coat) {
   if (coat === 'white' || marking === 'none') return '';
@@ -1343,7 +1512,7 @@ function renderHorseFaceSVG(coat, marking, moodIdx = 0, isEx = false) {
 }
 
 /* ==========================================================================
-   6. タイトル画面・新馬設定ロジック
+   6. タイトル画面・新馬設定ロジック（開始時の紙吹雪なし）
    ========================================================================== */
 function toKatakanaOnly(str) {
   const converted = str.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
@@ -1409,7 +1578,6 @@ function rollRandomTitleProfile() {
   document.getElementById('select-coat').value = 'random';
   titleConfig.marking = rollFacialMarking('bay');
   updateTitlePreview();
-  SoundFX.good();
 }
 
 function updateTitlePreview() {
@@ -1520,8 +1688,7 @@ function startFromTitle() {
     `初期アイテム: ${starter.name}`,
     '3/5'
   );
-  SoundFX.good();
-  spawnConfettiBurst(12);
+  // 開始時の紙吹雪・ファンファーレは出さずクリーンに開始
   updateHUD();
 }
 
@@ -1617,7 +1784,8 @@ function grantOfficialGood(gt, isBuzz = false) {
   }
   if (saveData.stats.totalGoodsCreated >= 10) unlockTitle('t_goods_master');
   persistSave();
-  spawnConfettiBurst(18);
+  SoundFX.goodsJingle();
+  triggerShockwaveBurst('#D4B475', 2);
   showToast(isBuzz ? `超絶レア：SNSバズで「${gt.suffix}」制作決定` : `公式グッズ制作：「${gt.suffix}」`);
 }
 
@@ -1650,8 +1818,18 @@ function processNextToast() {
 }
 
 /* ==========================================================================
-   8. すごろくタイムラインバー・HUD更新・テーマ切替・ポケット
+   8. すごろくタイムラインバー・EX判定・HUD更新・テーマ切替・ポケット
    ========================================================================== */
+function isExQualifiedNow() {
+  if (!horse) return false;
+  return (
+    horse.g1Wins >= 1 ||
+    horse.prize >= 25000 ||
+    (horse.gradedWins >= 2 && horse.pop >= 80) ||
+    horse.buffs.exInvite
+  );
+}
+
 function renderSugorokuBar() {
   const track = document.getElementById('sugoroku-track');
   const phaseTxt = document.getElementById('sugoroku-phase-text');
@@ -1659,7 +1837,7 @@ function renderSugorokuBar() {
   if (!track || !horse) return;
 
   if (horse.inEx) {
-    phaseTxt.textContent = `EX ${horse.exStage} / 4`;
+    phaseTxt.textContent = `EX ${horse.exStage} / 5`;
     routeBadge.textContent = '🌍 国際EXステージ';
     routeBadge.className = 'px-1.5 py-0.2 rounded bg-[#E5C88B]/20 text-[#E5C88B] font-bold';
     track.innerHTML = EX_TIMELINE_NODES.map((n, i) => {
@@ -1781,11 +1959,14 @@ function updateHUD() {
 
   const exEl = document.getElementById('ev-ex-progress');
   if (horse.inEx) {
-    exEl.textContent = `EX STAGE ${horse.exStage}/4 挑戦中`;
-  } else if (horse.g1Wins >= 1 || (horse.prize >= 35000 && horse.g1Top3 >= 2) || horse.prize >= 40000 || horse.buffs.exInvite) {
-    exEl.textContent = 'EX条件達成（6歳秋終了後に突入）';
+    exEl.textContent = `🌍 EX STAGE ${horse.exStage}/5 国際最高峰挑戦中`;
+    exEl.className = 'truncate font-bold text-[#E5C88B]';
+  } else if (isExQualifiedNow()) {
+    exEl.textContent = '✨ EX条件達成！（6歳秋完走後に5リールEXへ突入）';
+    exEl.className = 'truncate font-bold text-gold';
   } else {
-    exEl.textContent = 'EX条件: GⅠ制覇 または 賞金35,000万＋GⅠ好走';
+    exEl.textContent = 'EX条件: GⅠ制覇 / 賞金25,000万 / 重賞2勝+人気80';
+    exEl.className = 'truncate text-muted';
   }
 
   const hintEl = document.getElementById('slot-phase-hint');
@@ -1835,7 +2016,7 @@ function renderItemPocket() {
     }).join('');
   } else {
     if (horse.goods.length === 0) {
-      box.innerHTML = `<span class="text-[10px] text-muted px-1">GⅠ制覇・超人気🌟到達・超絶レアイベントで制作</span>`;
+      box.innerHTML = `<span class="text-[10px] text-muted px-1">GⅠ制覇・超🌟人気到達・超絶レアイベントで制作</span>`;
       return;
     }
     box.innerHTML = horse.goods.map((g, idx) => `
@@ -1857,7 +2038,7 @@ function addItemToHorse(item) {
   if (!horse) return;
   if (horse.items.length >= 5) horse.items.shift();
   horse.items.push(item);
-  showToast(`アイテム入手：${item.name} (${item.rarity})`);
+  showToast(`🎁アイテム入手：${item.name} (${item.rarity})`);
   updateHUD();
 }
 
@@ -1879,7 +2060,7 @@ function usePocketItem(cat, idx, onDone = null) {
     unlockTitle('t_goods_placebo');
     if (horse.goodsUsedCount >= 3) unlockTitle('t_goods_oshi');
     SoundFX.goodsJingle();
-    spawnConfettiBurst(14);
+    triggerShockwaveBurst('#D4B475', 2);
 
     const grid = document.getElementById('stat-bars-grid');
     grid.classList.add('fake-boost-soft');
@@ -1893,7 +2074,7 @@ function usePocketItem(cat, idx, onDone = null) {
     const ov = document.getElementById('overlay-goods');
     document.getElementById('goods-ov-title').textContent = it.name;
     document.getElementById('goods-ov-face').innerHTML = renderHorseFaceSVG(horse.coat, horse.marking, 3, horse.inEx);
-    document.getElementById('goods-ov-fake').textContent = '⚡速力 +99!? / 🔥根性 MAX!!';
+    document.getElementById('goods-ov-fake').textContent = '⚡スピード +99!? / 🔥根性 MAX!!';
     document.getElementById('goods-ov-punchline').textContent = '調教師・騎手・愛馬みんな大喜びしている';
     ov.classList.remove('hidden');
 
@@ -1901,7 +2082,7 @@ function usePocketItem(cat, idx, onDone = null) {
       grid.classList.remove('fake-boost-soft');
       updateHUD();
       document.getElementById('goods-ov-fake').textContent = '……という気がした！（元の数値に戻った）';
-      document.getElementById('goods-ov-punchline').textContent = '※実際の能力変化なし／話題性で3フェーズ間人気🌟上昇率UP';
+      document.getElementById('goods-ov-punchline').textContent = '※実際の能力変化なし／話題性で3フェーズ間🌟人気上昇率UP';
       setTimeout(() => {
         ov.classList.add('hidden');
         if (onDone) onDone();
@@ -1919,11 +2100,11 @@ function usePocketItem(cat, idx, onDone = null) {
     case 'sugar':   horse.mood = Math.floor(Math.random() * MOODS.length); msg = '黒糖おやつで気分が一新された'; break;
     case 'hood':    horse.mood = Math.random() < 0.65 ? 0 : 4; msg = 'メンコを装着し落ち着いた表情へ'; break;
     case 'blinker': horse.mood = Math.random() < 0.65 ? 1 : 0; msg = 'ブリンカーで闘志に火がついた'; break;
-    case 'shadow':  horse.mood = 0; horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = 'シャドーロールで集中＆⚡速力強化'; break;
+    case 'shadow':  horse.mood = 0; horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = 'シャドーロールで集中＆⚡スピード強化'; break;
     case 'ice':     horse.fat = Math.max(0, horse.fat - 18); msg = '冷却アイシングで💤疲労 -18%'; break;
     case 'massage': horse.fat = Math.max(0, horse.fat - 32); horse.mood = 4; msg = '特製マッサージで💤疲労 -32%'; break;
     case 'onsen':   horse.fat = Math.max(0, horse.fat - 55); horse.mood = 0; msg = '温泉療養で💤疲労 -55%'; break;
-    case 'hill':    horse.spd = applyDiminishingStatGain(horse.spd, 6); horse.sta = applyDiminishingStatGain(horse.sta, 6); horse.fat = Math.min(100, horse.fat + 8); msg = '坂路ハードメニューで⚡速力・🔋持久強化'; break;
+    case 'hill':    horse.spd = applyDiminishingStatGain(horse.spd, 6); horse.sta = applyDiminishingStatGain(horse.sta, 6); horse.fat = Math.min(100, horse.fat + 8); msg = '坂路ハードメニューで⚡スピード・🩷スタミナ強化'; break;
     case 'photo':   addPopularity(11); msg = 'フォトブックが好評で🌟人気上昇'; break;
     case 'feed':    horse.spd = applyDiminishingStatGain(horse.spd, 5); horse.sta = applyDiminishingStatGain(horse.sta, 5); horse.gut = applyDiminishingStatGain(horse.gut, 5); msg = '伝説の飼い葉で基礎能力が底上げされた'; break;
     case 'note':    horse.buffs.note2x = true; msg = '次フェーズのステータス上昇が2倍'; break;
@@ -1932,7 +2113,7 @@ function usePocketItem(cat, idx, onDone = null) {
     case 'binoc':
       if (!horse.discoveredSurface) { horse.discoveredSurface = true; horse.knownSurface = horse.trueSurface; unlockTitle('t_disc_surf'); msg = `真の馬場適性【${horse.trueSurface}】を発掘`; }
       else if (!horse.discoveredDist) { horse.discoveredDist = true; horse.knownDist = horse.trueDist; unlockTitle('t_disc_dist'); msg = `真の距離適性【${horse.trueDist}】を発掘`; }
-      else { horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = '適性は判明済み。代わりに⚡速力強化'; }
+      else { horse.spd = applyDiminishingStatGain(horse.spd, 4); msg = '適性は判明済み。代わりに⚡スピード強化'; }
       if (horse.discoveredSurface && horse.discoveredDist) unlockTitle('t_disc_both');
       break;
     case 'clover':  horse.trueLuck = Math.min(100, horse.trueLuck + 18); msg = '運気が高まり好展開を引き寄せやすくなった'; break;
@@ -2099,7 +2280,7 @@ function generatePhaseOutcome(p) {
       return {
         kind: 'item_find', reelCount: is5Reel ? 5 : 3,
         reels: is5Reel ? [SYMS[5], SYMS[3], SYMS[5], SYMS[0], SYMS[5]] : [SYMS[5], SYMS[5], SYMS[3]],
-        title: '育成アイテムを進呈', desc: '順調な育成ぶりが評価され道具を受け取った。',
+        title: '🎁アイテムを進呈', desc: '順調な育成ぶりが評価され道具を受け取った。',
         dSpd: 3, dSta: 3, dGut: 3, dPop: 3, dFat: -4, giveItem: true
       };
     }
@@ -2107,7 +2288,7 @@ function generatePhaseOutcome(p) {
       const pick = Math.floor(Math.random() * 4);
       const titles = p.type === 'prep'
         ? ['ゲート試験に一発合格', '入厩後の追い切りで好時計', '併せ馬で古馬を圧倒', 'パドックで注目の的']
-        : ['坂路で軽快なフットワーク', '広大な放牧地で🔋持久強化', '併せ馬で抜群の🔥根性', '愛らしい仕草で🌟人気上昇'];
+        : ['坂路で軽快なフットワーク', '広大な放牧地で🩷スタミナ強化', '併せ馬で抜群の🔥根性', '愛らしい仕草で🌟人気上昇'];
       const targetSym = pick === 3 ? SYMS[3] : SYMS[pick];
       return {
         kind: 'train', reelCount: is5Reel ? 5 : 3,
@@ -2122,7 +2303,7 @@ function generatePhaseOutcome(p) {
     }
     return {
       kind: 'debuff', reelCount: 3, reels: [SYMS[6], SYMS[6], SYMS[1]],
-      title: '成長痛で一頓挫', desc: '少し慎重な調整が必要になった。',
+      title: '⚠️ 注意：成長痛で一頓挫', desc: '少し慎重な調整が必要になった。',
       dSpd: -2, dSta: -2, dGut: 0, dPop: 0, dFat: 5
     };
   }
@@ -2145,7 +2326,7 @@ function generatePhaseOutcome(p) {
     return {
       kind: 'item_find', reelCount: is5Reel ? 5 : 3,
       reels: is5Reel ? [SYMS[5], SYMS[5], SYMS[3], SYMS[5], SYMS[4]] : [SYMS[5], SYMS[5], SYMS[3]],
-      title: '調教先でレアアイテム発見', desc: '次走へ向けた心強いアイテムを手に入れた。',
+      title: '調教先でレア🎁アイテム発見', desc: '次走へ向けた心強いアイテムを手に入れた。',
       dSpd: 3, dSta: 3, dGut: 3, dPop: 3, dFat: -6, giveItem: true
     };
   }
@@ -2154,13 +2335,12 @@ function generatePhaseOutcome(p) {
     return {
       kind: goodW ? 'train_super' : 'debuff', reelCount: 3,
       reels: goodW ? [SYMS[2], SYMS[3], SYMS[4]] : [SYMS[6], SYMS[2], SYMS[6]],
-      title: goodW ? '気合の入った豪快な追い切り' : '気性難が顔を出し制御に苦戦',
-      desc: goodW ? '荒々しい気性がプラスに働き🌟人気を集めた。' : '掛かってしまい🔋持久・疲労に影響。',
+      title: goodW ? '気合の入った豪快な追い切り' : '⚠️ 注意：気性難で制御に苦戦',
+      desc: goodW ? '荒々しい気性がプラスに働き🌟人気を集めた。' : '掛かってしまい🩷スタミナ・疲労に影響。',
       dSpd: goodW ? 5 : 1, dSta: goodW ? 2 : -3, dGut: 4, dPop: goodW ? 6 : 0, dFat: 6
     };
   }
   if (r > 0.26) {
-    // 休養・放牧ケアイベント（care_event）へ移行
     return {
       kind: 'care_event', reelCount: 3, reels: [SYMS[1], SYMS[3], SYMS[0]],
       title: '休養・放牧ケアイベント', desc: '放牧地でのリフレッシュと馬体ケアで疲労を整えよう。',
@@ -2169,7 +2349,7 @@ function generatePhaseOutcome(p) {
   }
   return {
     kind: 'debuff', reelCount: 3, reels: [SYMS[6], SYMS[6], SYMS[1]],
-    title: '季節の変わり目でやや不調', desc: '馬体に少し張りがあり軽めの調整。',
+    title: '⚠️ 注意：季節の変わり目でやや不調', desc: '馬体に少し張りがあり軽めの調整。',
     dSpd: -2, dSta: -2, dGut: 0, dPop: 0, dFat: -4
   };
 }
@@ -2182,7 +2362,7 @@ function triggerRestCareEvent(pObj, isAutoTriggered = false) {
     horse.mood = 4;
     addPopularity(2);
     SoundFX.good();
-    setEventDisplay(pObj.short, '軽めの放牧リフレッシュ', '青草を食みながらゆったりと脚を休め、💤疲労がすっと抜けた。', '💤疲労 -26% / 🔋持久+3', '3/5');
+    setEventDisplay(pObj.short, '軽めの放牧リフレッシュ', '青草を食みながらゆったりと脚を休め、💤疲労がすっと抜けた。', '💤疲労 -26% / 🩷スタミナ+3', '3/5');
     updateHUD();
     spinning = false;
     advancePhaseOrEnd();
@@ -2196,7 +2376,7 @@ function triggerRestCareEvent(pObj, isAutoTriggered = false) {
     horse.mood = 0;
     addPopularity(3);
     SoundFX.good();
-    spawnConfettiBurst(10, ['#34D399', '#E6C885', '#38BDF8']);
+    triggerShockwaveBurst('#3FA876', 2);
     setEventDisplay(pObj.short, '念入りな馬体ケア実施', '全身の筋膜ほぐしと脚元ケアでコンディションが整い、集中力も高まった。', '💤疲労 -42% / 🔥根性+3', '4/5');
     updateHUD();
     spinning = false;
@@ -2213,9 +2393,9 @@ function triggerRestCareEvent(pObj, isAutoTriggered = false) {
     'CARE & PASTURE EVENT',
     '休養・放牧ケアイベント',
     `現在の💤疲労は ${horse.fat}% です。愛馬の馬体ケア方法を選んでください。`,
-    '🌿 軽めの放牧（💤疲労 -26%・🔋持久UP）',
+    '🌿 軽めの放牧（💤疲労 -26%・🩷スタミナUP）',
     applyLightPasture,
-    '✨ 念入りな馬体ケア（💤疲労 -42%・🔥根性/⚡速力UP）',
+    '✨ 念入りな馬体ケア（💤疲労 -42%・🔥根性/⚡スピードUP）',
     applyThoroughCare
   );
 }
@@ -2248,26 +2428,37 @@ function runSlotSequence() {
 
   SoundFX.spin();
   const cells = Array.from(cont.querySelectorAll('.reel-cell'));
-  const tickTimer = setInterval(() => { if (spinning) SoundFX.tick(); }, fastMode ? 60 : 85);
+  const tickTimer = setInterval(() => { if (spinning) SoundFX.tick(); }, fastMode ? 55 : 80);
 
   const isReach = res.reelCount === 3
     ? (res.reels[0].id === res.reels[1].id)
     : (res.reels[0].id === res.reels[1].id || res.kind === 'race' || res.kind === 'train_super');
 
-  const baseStep = fastMode ? 90 : 185;
+  const baseStep = fastMode ? 80 : 165;
   const stepMs = res.reelCount === 5 ? Math.round(baseStep * 0.72) : baseStep;
-  const reachExtraMs = isReach ? (fastMode ? 115 : 220) : 0;
+  const reachExtraMs = isReach ? (fastMode ? 110 : 210) : 0;
 
   cells.forEach((cell, idx) => {
     const isLast = idx === cells.length - 1;
-    const stopDelay = (fastMode ? 75 : 130) + stepMs * idx + (isLast ? reachExtraMs : 0);
+    const stopDelay = (fastMode ? 65 : 115) + stepMs * idx + (isLast ? reachExtraMs : 0);
 
+    // リーチ時の全画面期待カットイン発動
     if (isLast && isReach) {
-      const reachStartAt = (fastMode ? 75 : 130) + stepMs * (idx - 1) + 40;
+      const reachStartAt = (fastMode ? 65 : 115) + stepMs * (idx - 1) + 35;
       setTimeout(() => {
         cell.classList.add('reel-reach');
         modeLabel.textContent = horse.inEx ? '✨ EX REACH — 世界制覇へ' : '✨ REACH — チャンス到来';
-        SoundFX.reach();
+        if (res.kind === 'train_super') {
+          triggerAnticipationCutin('👑 黄金の覚醒予兆!!', 'AWAKENING REACH', 'ALL STATS SURGE INCOMING');
+        } else if (horse.inEx) {
+          triggerAnticipationCutin('🌍 世界制覇の大好機!!', 'EX WORLD REACH', '5 REEL PINNACLE STAGE');
+        } else if (res.kind === 'race' && res.race && res.race.grade >= 6) {
+          triggerAnticipationCutin('🏆 GⅠ制覇の激アツ好機!!', 'GⅠ BIG CHANCE', res.race.name);
+        } else if (res.kind === 'race') {
+          triggerAnticipationCutin('⚡ 勝負どころの気配…!!', 'RACE CHANCE', res.race ? res.race.name : 'OFFICIAL RACE');
+        } else {
+          SoundFX.reach();
+        }
       }, reachStartAt);
     }
 
@@ -2290,9 +2481,9 @@ function runSlotSequence() {
         if (isHit) {
           cells.forEach(c => c.classList.add('reel-win-glow'));
           triggerWinLightBeam();
-          if (allMatch || res.kind === 'train_super') spawnConfettiBurst(16);
+          if (allMatch || res.kind === 'train_super') triggerShockwaveBurst('#D4B475', 2);
         }
-        setTimeout(() => { resolveOutcome(res, p); }, fastMode ? 90 : (isHit ? 200 : 120));
+        setTimeout(() => { resolveOutcome(res, p); }, fastMode ? 75 : (isHit ? 160 : 100));
       }
     }, stopDelay);
   });
@@ -2304,56 +2495,54 @@ function resolveOutcome(res, pObj) {
     return;
   }
 
-  const mObj = MOODS[horse.mood];
+  // サクサク進行のため全画面レースカットインは挟まず即座にレース判定へ
   if (res.kind === 'race') {
-    playAutoRaceCutin(res.race, () => evaluateRaceResult(res, pObj));
+    evaluateRaceResult(res, pObj);
     return;
   }
 
-  const mult2 = (horse.buffs.note2x && res.kind !== 'debuff') ? 2 : 1;
-  if (res.kind !== 'debuff') horse.buffs.note2x = false;
-  horse.spd = applyDiminishingStatGain(horse.spd, Math.round((res.dSpd || 0) * mObj.trainMult * mult2));
-  horse.sta = applyDiminishingStatGain(horse.sta, Math.round((res.dSta || 0) * mObj.trainMult * mult2));
-  horse.gut = applyDiminishingStatGain(horse.gut, Math.round((res.dGut || 0) * mObj.trainMult * mult2));
-  addPopularity((res.dPop || 0) + Math.ceil(mObj.popBonus * 0.4));
-  horse.fat = Math.max(0, Math.min(100, horse.fat + (res.dFat || 0)));
-  if (res.tierUp && horse.tier < 5) {
-    horse.tier++;
-    showCelebrationRibbon('素質覚醒！', '基礎能力がワンランクUP');
+  const mObj = MOODS[horse.mood];
+  const applyTrainSuper = () => {
+    const mult2 = (horse.buffs.note2x && res.kind !== 'debuff') ? 2 : 1;
+    if (res.kind !== 'debuff') horse.buffs.note2x = false;
+    horse.spd = applyDiminishingStatGain(horse.spd, Math.round((res.dSpd || 0) * mObj.trainMult * mult2));
+    horse.sta = applyDiminishingStatGain(horse.sta, Math.round((res.dSta || 0) * mObj.trainMult * mult2));
+    horse.gut = applyDiminishingStatGain(horse.gut, Math.round((res.dGut || 0) * mObj.trainMult * mult2));
+    addPopularity((res.dPop || 0) + Math.ceil(mObj.popBonus * 0.4));
+    horse.fat = Math.max(0, Math.min(100, horse.fat + (res.dFat || 0)));
+    if (res.tierUp && horse.tier < 5) {
+      horse.tier++;
+      showCelebrationRibbon('👑 素質覚醒！', '基礎能力がワンランクUP');
+    }
+    if (res.giveItem) addItemToHorse(rollRandomItem());
+
+    if (res.kind === 'debuff') {
+      SoundFX.bad();
+    } else if (res.kind === 'train_super') {
+      SoundFX.fanfare();
+      triggerShockwaveBurst('#E5C88B', 3);
+    } else {
+      SoundFX.good();
+    }
+
+    setEventDisplay(pObj.short, res.title, res.desc, res.kind === 'debuff' ? '⚠️ 調整注意' : '成長UP', res.reelCount === 5 ? '5/5' : '3/5');
+    checkGoodsGeneration();
+    updateHUD();
+    spinning = false;
+    advancePhaseOrEnd();
+  };
+
+  // 上位クラスの超覚醒時はフリーズ・ブラックアウト演出を発動
+  if (res.kind === 'train_super' && (horse.inEx || horse.classId >= 5)) {
+    triggerFreezeBlackout(
+      'LEGEND AWAKENING',
+      '👑 伝説の素質が目を覚ます！',
+      'ALL STATS SURGE // 限界突破覚醒',
+      applyTrainSuper
+    );
+  } else {
+    applyTrainSuper();
   }
-  if (res.giveItem) addItemToHorse(rollRandomItem());
-
-  if (res.kind === 'debuff') SoundFX.bad(); else SoundFX.good();
-  setEventDisplay(pObj.short, res.title, res.desc, res.kind === 'debuff' ? '調整注意' : '成長UP', res.reelCount === 5 ? '5/5' : '3/5');
-  checkGoodsGeneration();
-  updateHUD();
-  spinning = false;
-  advancePhaseOrEnd();
-}
-
-function playAutoRaceCutin(race, onFinish) {
-  const ov = document.getElementById('overlay-race');
-  document.getElementById('race-cutin-badge').textContent = race.grade >= 7 ? 'EX WORLD GRAND PRIX' : race.grade === 6 ? 'GⅠ / JpnⅠ' : race.grade >= 4 ? 'GRADED STAKES' : 'OFFICIAL RACE';
-  document.getElementById('race-cutin-title').textContent = race.name;
-  document.getElementById('race-cutin-sub').textContent = `${race.surf === 'any' ? '平地' : race.surf}・${race.dist === 'any' ? '標準' : race.dist}`;
-  document.getElementById('race-cutin-call').textContent = 'ゲートが開いた。好位置につけて第4コーナーへ。';
-  document.getElementById('race-cutin-bar').style.width = '25%';
-  ov.classList.remove('hidden');
-
-  const d1 = fastMode ? 140 : 260;
-  setTimeout(() => {
-    document.getElementById('race-cutin-bar').style.width = '68%';
-    const dramaCalls = [
-      '直線に入った。内から鋭く脚を伸ばしてくる。',
-      '手応え抜群。一気に先頭へ並びかける。',
-      '異次元の末脚が炸裂。ゴール前大激戦。'
-    ];
-    document.getElementById('race-cutin-call').textContent = dramaCalls[Math.min(2, Math.floor(race.grade / 3))];
-    setTimeout(() => {
-      document.getElementById('race-cutin-bar').style.width = '100%';
-      setTimeout(() => { ov.classList.add('hidden'); onFinish(); }, fastMode ? 85 : 180);
-    }, d1);
-  }, d1);
 }
 
 function evaluateRaceResult(res, pObj) {
@@ -2432,12 +2621,26 @@ function evaluateRaceResult(res, pObj) {
     if (r.grade >= 4 && !horse.winLog.includes(r.name)) horse.winLog.push(r.name);
     horse.raceHistory.push({ phase: pObj.short, name: r.name, place: 1, prize: prizeGain });
 
-    SoundFX.fanfare();
-    spawnConfettiBurst(r.grade >= 6 || horse.inEx ? 26 : 16);
-    showCelebrationRibbon(r.grade >= 6 || horse.inEx ? `🏆 ${r.name} 制覇！` : `🥇 ${r.name} 勝利！`, `+${prizeGain.toLocaleString()}万`);
+    // 逆転・復活勝利判定（低勝率・高疲労状態での勝利時）
+    const isRevivalWin = winProb <= 0.36 || horse.fat >= 62;
+    if (isRevivalWin) {
+      triggerRevivalSequence(`🔥 起死回生！${r.name} 逆転勝利！`, false);
+      showCelebrationRibbon(`🔥 ${r.name} 逆転勝利！`, `+${prizeGain.toLocaleString()}万`);
+    } else {
+      SoundFX.fanfare();
+      triggerShockwaveBurst(r.grade >= 6 || horse.inEx ? '#E5C88B' : '#3FA876', r.grade >= 6 || horse.inEx ? 3 : 2);
+      showCelebrationRibbon(r.grade >= 6 || horse.inEx ? `🏆 ${r.name} 制覇！` : `🥇 ${r.name} 勝利！`, `+${prizeGain.toLocaleString()}万`);
+    }
+
     if (Math.random() < 0.20) addItemToHorse(rollRandomItem());
-    const visualHint = (horse.visualStar && Math.random() < 0.45) ? ' パドックではカメラマンが殺到する異様な人気ぶり。' : '';
-    setEventDisplay(horse.inEx ? 'EX制覇' : 'レース勝利', `${r.name} を制覇`, `堂々の走りで栄冠を掴み取った。${visualHint}`, `+${prizeGain.toLocaleString()}万円`, res.expect);
+    const visualHint = (horse.visualStar && Math.random() < 0.45) ? ' パドックではカメラマンが殺到する異様な🌟人気ぶり。' : '';
+    setEventDisplay(
+      isRevivalWin ? '🔥 起死回生・勝利' : (horse.inEx ? 'EX制覇' : 'レース勝利'),
+      `${r.name} を制覇（${r.surf}・${r.dist}）`,
+      `堂々の走りで栄冠を掴み取った。${visualHint}`,
+      `+${prizeGain.toLocaleString()}万円`,
+      res.expect
+    );
 
     if (Math.random() < 0.015) {
       const unmadeBuzz = BUZZ_GOODS_TEMPLATES.filter(b => !horse.goodsMadeKeys.includes(b.key));
@@ -2460,7 +2663,7 @@ function evaluateRaceResult(res, pObj) {
     SoundFX.bad();
     horse.raceHistory.push({ phase: pObj.short, name: r.name, place, prize: subPrize });
     const visualLoseHint = (horse.visualStar && Math.random() < 0.55) ? ' 敗戦後もパドックで異様な歓声を浴びている。' : '';
-    setEventDisplay('レース結果', `${r.name} は${place}着`, `${place <= 3 ? '惜しくも勝利に届かず好走。' : '展開が向かず敗退。次走で巻き返そう。'}${visualLoseHint}`, `+${subPrize.toLocaleString()}万円`, res.expect);
+    setEventDisplay('レース結果', `${r.name} は${place}着（${r.surf}・${r.dist}）`, `${place <= 3 ? '惜しくも勝利に届かず好走。' : '展開が向かず敗退。次走で巻き返そう。'}${visualLoseHint}`, `+${subPrize.toLocaleString()}万円`, res.expect);
 
     if (Math.random() < 0.012) {
       const unmadeBuzz = BUZZ_GOODS_TEMPLATES.filter(b => !horse.goodsMadeKeys.includes(b.key));
@@ -2476,7 +2679,7 @@ function evaluateRaceResult(res, pObj) {
 }
 
 /* ==========================================================================
-   10. フェーズ進行・去勢・EX突入演出・地方分岐・繁殖オファー・確実な終了画面遷移
+   10. フェーズ進行・去勢・EXフリーズブラックアウト突入・地方分岐・終了画面遷移
    ========================================================================== */
 function triggerExStageEntry() {
   horse.inEx = true;
@@ -2484,18 +2687,19 @@ function triggerExStageEntry() {
   horse.exQualified = true;
   applyLeagueTheme('ex');
   unlockTitle('t_ex_enter');
-  SoundFX.exFanfare();
-  spawnConfettiBurst(24, ['#E5C88B', '#F472B6', '#38BDF8', '#3FA876']);
 
-  const ov = document.getElementById('overlay-ex-enter');
-  ov.classList.remove('hidden');
-  setTimeout(() => {
-    ov.classList.add('hidden');
-    if (!horse || horse.retired) return;
-    showToast('EXTRA STAGE突入：5リールEXモード開放');
-    updateHUD();
-    scheduleNextAuto();
-  }, fastMode ? 800 : 1450);
+  triggerFreezeBlackout(
+    'EXTRA STAGE UNLOCKED',
+    '✨ 5 REEL EX MODE ✨',
+    '選ばれし実力馬のみが挑む国際最高峰の舞台（全5戦）へ。<br>スロットが5リールへ拡張され、世界制覇への挑戦が始まる！',
+    () => {
+      if (!horse || horse.retired) return;
+      showToast('🌍 EXTRA STAGE突入：5リールEXモード開放！');
+      setEventDisplay('EX1', '🌍 国際EXステージ突入！', '世界最高峰のGⅠ連戦（全5戦）が開幕。5リールスロットで世界の頂点を掴み取れ！', '5 REEL EX開放', '5/5');
+      updateHUD();
+      scheduleNextAuto();
+    }
+  );
 }
 
 function advancePhaseOrEnd() {
@@ -2522,7 +2726,7 @@ function advancePhaseOrEnd() {
     }
   }
 
-  // 故障引退判定
+  // 故障引退判定＆黄金の蹄鉄復活演出
   if (horse.fat >= 88 && Math.random() < (horse.fat - 80) * 0.03) {
     horse.hadInjuryAlert = true;
     const shoeIdx = horse.items.findIndex(x => x.id === 'horseshoe');
@@ -2530,6 +2734,7 @@ function advancePhaseOrEnd() {
       horse.items.splice(shoeIdx, 1);
       horse.fat = 35; horse.reviveCount++;
       unlockTitle('t_phoenix');
+      triggerRevivalSequence('🔥 不死鳥の帰還・故障回避！', true);
       showToast('黄金の蹄鉄が砕け散り、故障引退を回避した');
       updateHUD();
     } else {
@@ -2539,19 +2744,19 @@ function advancePhaseOrEnd() {
     }
   }
 
-  // EXステージ進行（EX1〜EX4完走で確実に終了・トレカ画面へ遷移）
+  // EXステージ進行（EX1〜EX5完走で確実に終了・トレカ画面へ遷移）
   if (horse.inEx) {
     const lastRace = horse.raceHistory[horse.raceHistory.length - 1];
     const wonEx = lastRace && lastRace.place === 1;
-    let keepProb = wonEx ? 0.72 : 0.35;
+    let keepProb = wonEx ? 0.82 : 0.42;
     if (horse.isGelding) keepProb += 0.08;
     if (horse.buffs.exInvite) { keepProb += 0.25; horse.buffs.exInvite = false; }
-    if (horse.exStage < 4 && Math.random() < keepProb) {
+    if (horse.exStage < 5 && Math.random() < keepProb) {
       horse.exStage++;
       updateHUD();
       scheduleNextAuto();
     } else {
-      retireHorse(wonEx ? '世界最高峰の舞台を制し伝説として勇退' : '世界の壁に挑み抜き有終の美を飾って引退');
+      retireHorse(wonEx ? '世界最高峰のEXステージを制し伝説として勇退' : '世界の壁に挑み抜き有終の美を飾って引退');
     }
     return;
   }
@@ -2561,8 +2766,7 @@ function advancePhaseOrEnd() {
   // 全24フェーズ（6歳秋）到達時のEX突入判定またはゲーム終了・引退トレカ画面表示
   if (horse.phase >= PHASES.length) {
     horse.phase = PHASES.length - 1;
-    const canEnterEx = horse.g1Wins >= 1 || (horse.prize >= 35000 && horse.g1Top3 >= 2) || horse.prize >= 40000 || horse.buffs.exInvite;
-    if (canEnterEx) {
+    if (isExQualifiedNow()) {
       triggerExStageEntry();
       return;
     }
@@ -2769,7 +2973,8 @@ function retireHorse(reason) {
   if (saveData.history.length > 50) saveData.history.pop();
   persistSave();
   refreshTitleStats();
-  spawnConfettiBurst(24);
+  SoundFX.fanfare();
+  triggerShockwaveBurst('#D4B475', 2);
   showResultCardModal(rec);
 }
 
@@ -2778,9 +2983,7 @@ function showResultCardModal(rec) {
   cardShowBaseView = false;
   renderMemorialCard(rec);
 
-  // 他のオーバーレイを閉じて確実に終了トレカ画面を表示
-  document.getElementById('overlay-race').classList.add('hidden');
-  document.getElementById('overlay-ex-enter').classList.add('hidden');
+  document.getElementById('overlay-freeze').classList.add('hidden');
   document.getElementById('modal-choice').classList.add('hidden');
 
   const modal = document.getElementById('modal-retire');
@@ -2963,7 +3166,7 @@ function exportCardPNG() {
     ctx.fillText(`獲得賞金: ${r.prize.toLocaleString()}万円`, 72, 650);
     ctx.fillStyle = '#F4F5F0';
     ctx.font = 'bold 22px "Noto Sans JP", sans-serif';
-    ctx.fillText(`GⅠ ${r.g1Wins}勝 / 重賞 ${r.gradedWins}勝 / 人気 ${r.pop} / グッズ ${r.goodsCount}種`, 72, 700);
+    ctx.fillText(`GⅠ ${r.g1Wins}勝 / 重賞 ${r.gradedWins}勝 / 🌟人気 ${r.pop} / グッズ ${r.goodsCount}種`, 72, 700);
 
     ctx.fillStyle = '#8E9E95';
     ctx.font = 'bold 20px "Noto Sans JP", sans-serif';
@@ -3166,7 +3369,7 @@ function scheduleNextAuto() {
   if (!autoMode || !horse || horse.retired) return;
   autoTimer = setTimeout(() => {
     if (autoMode && !spinning && horse && !horse.retired) handleSpinClick();
-  }, fastMode ? 220 : 420);
+  }, fastMode ? 170 : 340);
 }
 
 function toggleSpeed() {
